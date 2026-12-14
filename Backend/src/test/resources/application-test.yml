@@ -1,0 +1,20 @@
+# Test overrides: never touch real mail or MongoDB.
+spring:
+  mongodb:
+    uri: mongodb://localhost:1/suvadhari-test   # unused: MongoDB access is mocked in these tests
+app:
+  jwt:
+    secret: test-secret-0123456789-abcdefghijklmnopqrstuvwxyz
+  mail:
+    enabled: false
+  seed:
+    hospitals: true          # the seeder writes the 51 hospitals into the embedded PostgreSQL
+  encryption:
+    national-id-key: AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=   # test-only key
+  mongo:
+    ensure-indexes: false    # MongoDB is not running in these tests
+  rate-limit:
+    auth-requests-per-minute: 10000
+logging:
+  file:
+    path: target/test-logs

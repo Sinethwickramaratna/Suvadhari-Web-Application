@@ -1,0 +1,111 @@
+# ---------------------------------------------------------------------------
+# Suvadhari backend configuration.
+# Secrets and per-machine values come from environment variables. For local
+# runs they are read from ./.env (see .env.example); real environment
+# variables (e.g. from docker compose) always win over the file.
+# ---------------------------------------------------------------------------
+spring:
+  application:
+    name: suvadhari-backend
+  config:
+    import: optional:file:.env[.properties]
+
+  # --- PostgreSQL: users, credentials, roles, role profiles, hospitals, reference data ---
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:suvadhari}
+    username: ${POSTGRES_USER:postgres}
+    password: ${POSTGRES_PASSWORD:}
+    hikari:
+      maximum-pool-size: 10
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate          # Flyway owns the schema; Hibernate only checks it
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+          batch_size: 50
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  # --- MongoDB: document-shaped data (patient observations, pharmacy profiles, family networks) ---
+  mongodb:
+    uri: ${MONGO_URI:mongodb://localhost:27017/suvadhariDatabase}
+
+  # --- Outgoing mail (Gmail SMTP with an app password) ---
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${EMAIL:}
+    password: ${EMAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+          connectiontimeout: 10000
+          timeout: 10000
+          writetimeout: 10000
+
+  jackson:
+    default-property-inclusion: non_null
+
+server:
+  port: ${BACKEND_PORT:5000}
+  error:
+    include-message: never
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+app:
+  jwt:
+    # HMAC-SHA256 signing key: at least 32 characters.
+    secret: ${JWT_SECRET:}
+    issuer: suvadhari
+    access-token-ttl: 15m
+  refresh-token:
+    ttl: 1h                       # "Remember me" not ticked
+    remember-me-ttl: 30d          # "Remember me" ticked
+    cookie-name: suvadhari_refresh
+    cookie-path: /api/auth
+    cookie-secure: ${COOKIE_SECURE:false}       # true in production (HTTPS)
+    cookie-same-site: ${COOKIE_SAME_SITE:Lax}
+  verification:
+    registration-code-ttl: 5m
+    password-reset-code-ttl: 10m
+    pending-registration-ttl: 1h
+    max-attempts: 5
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:3001,http://localhost:4000}
+  rate-limit:
+    auth-requests-per-minute: ${AUTH_RATE_LIMIT_PER_MINUTE:100}
+  mail:
+    # When false, emails are not sent: the verification code is written to the log (local development only).
+    enabled: ${MAIL_ENABLED:true}
+    from-address: ${EMAIL:no-reply@suvadhari.local}
+  seed:
+    # Insert the hospitals in seed/hospitals.json that are not in PostgreSQL yet (matched by name).
+    hospitals: ${SEED_HOSPITALS:true}
+  encryption:
+    # AES-256-GCM key for national ID numbers: base64 of 32 random bytes. Never change it once data exists.
+    national-id-key: ${NATIONAL_ID_ENCRYPTION_KEY:}
+  mongo:
+    ensure-indexes: ${MONGO_ENSURE_INDEXES:true}
+
+logging:
+  file:
+    path: ${LOG_PATH:logs}
+  level:
+    root: INFO
+    com.suvadhari: INFO

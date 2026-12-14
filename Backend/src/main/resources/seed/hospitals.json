@@ -1,0 +1,512 @@
+[
+  {
+    "name": "National Hospital of Sri Lanka",
+    "address": "Regent Street, Colombo 10",
+    "province": "Western",
+    "district": "Colombo",
+    "phoneNumber": "+94 11 2691111",
+    "email": "nhsl@hospital.lk",
+    "latitude": 6.9188,
+    "longitude": 79.867
+  },
+  {
+    "name": "Colombo South Teaching Hospital",
+    "address": "Kalubowila",
+    "province": "Western",
+    "district": "Colombo",
+    "phoneNumber": "+94 11 2761212",
+    "email": "kalubowila@hospital.lk",
+    "latitude": 6.8669,
+    "longitude": 79.8773
+  },
+  {
+    "name": "Colombo North Teaching Hospital",
+    "address": "Ragama",
+    "province": "Western",
+    "district": "Gampaha",
+    "phoneNumber": "+94 11 2959261",
+    "email": "ragama@hospital.lk",
+    "latitude": 7.0275,
+    "longitude": 79.9213
+  },
+  {
+    "name": "District General Hospital Negombo",
+    "address": "Negombo",
+    "province": "Western",
+    "district": "Gampaha",
+    "phoneNumber": "+94 31 2222261",
+    "email": "negombo@hospital.lk",
+    "latitude": 7.2036,
+    "longitude": 79.8443
+  },
+  {
+    "name": "Base Hospital Panadura",
+    "address": "Panadura",
+    "province": "Western",
+    "district": "Kalutara",
+    "phoneNumber": "+94 38 2232261",
+    "email": "panadura@hospital.lk",
+    "latitude": 6.7136,
+    "longitude": 79.9044
+  },
+  {
+    "name": "District General Hospital Kalutara",
+    "address": "Nagoda, Kalutara",
+    "province": "Western",
+    "district": "Kalutara",
+    "phoneNumber": "+94 34 2222261",
+    "email": "kalutara@hospital.lk",
+    "latitude": 6.5694,
+    "longitude": 79.9745
+  },
+  {
+    "name": "Teaching Hospital Kandy",
+    "address": "William Gopallawa Mawatha, Kandy",
+    "province": "Central",
+    "district": "Kandy",
+    "phoneNumber": "+94 81 2233337",
+    "email": "kandy@hospital.lk",
+    "latitude": 7.2867,
+    "longitude": 80.6326
+  },
+  {
+    "name": "District General Hospital Nuwara Eliya",
+    "address": "Nuwara Eliya",
+    "province": "Central",
+    "district": "Nuwara Eliya",
+    "phoneNumber": "+94 52 2222261",
+    "email": "nuwaraeliya@hospital.lk",
+    "latitude": 6.9707,
+    "longitude": 80.7672
+  },
+  {
+    "name": "Teaching Hospital Peradeniya",
+    "address": "Peradeniya",
+    "province": "Central",
+    "district": "Kandy",
+    "phoneNumber": "+94 81 2388000",
+    "email": "peradeniya@hospital.lk",
+    "latitude": 7.269,
+    "longitude": 80.597
+  },
+  {
+    "name": "Base Hospital Dambulla",
+    "address": "Dambulla",
+    "province": "Central",
+    "district": "Matale",
+    "phoneNumber": "+94 66 2282261",
+    "email": "dambulla@hospital.lk",
+    "latitude": 7.8607,
+    "longitude": 80.6517
+  },
+  {
+    "name": "Teaching Hospital Karapitiya",
+    "address": "Karapitiya, Galle",
+    "province": "Southern",
+    "district": "Galle",
+    "phoneNumber": "+94 91 2232561",
+    "email": "karapitiya@hospital.lk",
+    "latitude": 6.066,
+    "longitude": 80.227
+  },
+  {
+    "name": "District General Hospital Matara",
+    "address": "Matara",
+    "province": "Southern",
+    "district": "Matara",
+    "phoneNumber": "+94 41 2222261",
+    "email": "matara@hospital.lk",
+    "latitude": 5.9483,
+    "longitude": 80.5453
+  },
+  {
+    "name": "Base Hospital Tangalle",
+    "address": "Tangalle",
+    "province": "Southern",
+    "district": "Hambantota",
+    "phoneNumber": "+94 47 2242261",
+    "email": "tangalle@hospital.lk",
+    "latitude": 6.0243,
+    "longitude": 80.7941
+  },
+  {
+    "name": "Hambantota General Hospital",
+    "address": "Hambantota",
+    "province": "Southern",
+    "district": "Hambantota",
+    "phoneNumber": "+94 47 2222261",
+    "email": "hambantota@hospital.lk",
+    "latitude": 6.1241,
+    "longitude": 81.1185
+  },
+  {
+    "name": "District General Hospital Hambantota",
+    "address": "Hambantota Town",
+    "province": "Southern",
+    "district": "Hambantota",
+    "phoneNumber": "+94 47 2252261",
+    "email": "dghambantota@hospital.lk",
+    "latitude": 6.127,
+    "longitude": 81.112
+  },
+  {
+    "name": "Teaching Hospital Jaffna",
+    "address": "Hospital Road, Jaffna",
+    "province": "Northern",
+    "district": "Jaffna",
+    "phoneNumber": "+94 21 2222261",
+    "email": "jaffna@hospital.lk",
+    "latitude": 9.6615,
+    "longitude": 80.0185
+  },
+  {
+    "name": "District General Hospital Kilinochchi",
+    "address": "Kilinochchi",
+    "province": "Northern",
+    "district": "Kilinochchi",
+    "phoneNumber": "+94 21 2282261",
+    "email": "kilinochchi@hospital.lk",
+    "latitude": 9.3961,
+    "longitude": 80.404
+  },
+  {
+    "name": "Base Hospital Mannar",
+    "address": "Mannar",
+    "province": "Northern",
+    "district": "Mannar",
+    "phoneNumber": "+94 23 2222261",
+    "email": "mannar@hospital.lk",
+    "latitude": 8.977,
+    "longitude": 79.91
+  },
+  {
+    "name": "District General Hospital Mullaitivu",
+    "address": "Mullaitivu",
+    "province": "Northern",
+    "district": "Mullaitivu",
+    "phoneNumber": "+94 21 2292261",
+    "email": "mullaitivu@hospital.lk",
+    "latitude": 9.2671,
+    "longitude": 80.8142
+  },
+  {
+    "name": "Base Hospital Point Pedro",
+    "address": "Point Pedro",
+    "province": "Northern",
+    "district": "Jaffna",
+    "phoneNumber": "+94 21 2262261",
+    "email": "pointpedro@hospital.lk",
+    "latitude": 9.8167,
+    "longitude": 80.2333
+  },
+  {
+    "name": "Teaching Hospital Batticaloa",
+    "address": "Bar Road, Batticaloa",
+    "province": "Eastern",
+    "district": "Batticaloa",
+    "phoneNumber": "+94 65 2222261",
+    "email": "batticaloa@hospital.lk",
+    "latitude": 7.723,
+    "longitude": 81.695
+  },
+  {
+    "name": "District General Hospital Ampara",
+    "address": "Ampara",
+    "province": "Eastern",
+    "district": "Ampara",
+    "phoneNumber": "+94 63 2222261",
+    "email": "ampara@hospital.lk",
+    "latitude": 7.297,
+    "longitude": 81.674
+  },
+  {
+    "name": "Base Hospital Kalmunai",
+    "address": "Kalmunai",
+    "province": "Eastern",
+    "district": "Ampara",
+    "phoneNumber": "+94 67 2222261",
+    "email": "kalmunai@hospital.lk",
+    "latitude": 7.409,
+    "longitude": 81.835
+  },
+  {
+    "name": "District General Hospital Trincomalee",
+    "address": "Trincomalee",
+    "province": "Eastern",
+    "district": "Trincomalee",
+    "phoneNumber": "+94 26 2222261",
+    "email": "trincomalee@hospital.lk",
+    "latitude": 8.5711,
+    "longitude": 81.2335
+  },
+  {
+    "name": "Kinniya Base Hospital",
+    "address": "Kinniya",
+    "province": "Eastern",
+    "district": "Trincomalee",
+    "phoneNumber": "+94 26 2232261",
+    "email": "kinniya@hospital.lk",
+    "latitude": 8.496,
+    "longitude": 81.183
+  },
+  {
+    "name": "Teaching Hospital Anuradhapura",
+    "address": "Stage II, Anuradhapura",
+    "province": "North Central",
+    "district": "Anuradhapura",
+    "phoneNumber": "+94 25 2222261",
+    "email": "anuradhapura@hospital.lk",
+    "latitude": 8.3443,
+    "longitude": 80.399
+  },
+  {
+    "name": "District General Hospital Polonnaruwa",
+    "address": "Polonnaruwa",
+    "province": "North Central",
+    "district": "Polonnaruwa",
+    "phoneNumber": "+94 27 2222261",
+    "email": "polonnaruwa@hospital.lk",
+    "latitude": 7.9403,
+    "longitude": 81.0188
+  },
+  {
+    "name": "Base Hospital Medirigiriya",
+    "address": "Medirigiriya",
+    "province": "North Central",
+    "district": "Polonnaruwa",
+    "phoneNumber": "+94 27 2242261",
+    "email": "medirigiriya@hospital.lk",
+    "latitude": 8.143,
+    "longitude": 80.961
+  },
+  {
+    "name": "Base Hospital Thambuttegama",
+    "address": "Thambuttegama",
+    "province": "North Central",
+    "district": "Anuradhapura",
+    "phoneNumber": "+94 25 2272261",
+    "email": "thambuttegama@hospital.lk",
+    "latitude": 8.157,
+    "longitude": 80.303
+  },
+  {
+    "name": "Base Hospital Kekirawa",
+    "address": "Kekirawa",
+    "province": "North Central",
+    "district": "Anuradhapura",
+    "phoneNumber": "+94 25 2262261",
+    "email": "kekirawa@hospital.lk",
+    "latitude": 8.039,
+    "longitude": 80.598
+  },
+  {
+    "name": "Teaching Hospital Kurunegala",
+    "address": "Colombo Road, Kurunegala",
+    "province": "North Western",
+    "district": "Kurunegala",
+    "phoneNumber": "+94 37 2222261",
+    "email": "kurunegala@hospital.lk",
+    "latitude": 7.4818,
+    "longitude": 80.3609
+  },
+  {
+    "name": "District General Hospital Chilaw",
+    "address": "Chilaw",
+    "province": "North Western",
+    "district": "Puttalam",
+    "phoneNumber": "+94 32 2222261",
+    "email": "chilaw@hospital.lk",
+    "latitude": 7.5758,
+    "longitude": 79.7953
+  },
+  {
+    "name": "Base Hospital Kuliyapitiya",
+    "address": "Kuliyapitiya",
+    "province": "North Western",
+    "district": "Kurunegala",
+    "phoneNumber": "+94 37 2282261",
+    "email": "kuliyapitiya@hospital.lk",
+    "latitude": 7.4688,
+    "longitude": 80.0401
+  },
+  {
+    "name": "Puttalam Base Hospital",
+    "address": "Puttalam",
+    "province": "North Western",
+    "district": "Puttalam",
+    "phoneNumber": "+94 32 2262261",
+    "email": "puttalam@hospital.lk",
+    "latitude": 8.0362,
+    "longitude": 79.8283
+  },
+  {
+    "name": "Marawila Base Hospital",
+    "address": "Marawila",
+    "province": "North Western",
+    "district": "Puttalam",
+    "phoneNumber": "+94 32 2252261",
+    "email": "marawila@hospital.lk",
+    "latitude": 7.409,
+    "longitude": 79.832
+  },
+  {
+    "name": "Teaching Hospital Ratnapura",
+    "address": "Ratnapura",
+    "province": "Sabaragamuwa",
+    "district": "Ratnapura",
+    "phoneNumber": "+94 45 2222261",
+    "email": "ratnapura@hospital.lk",
+    "latitude": 6.693,
+    "longitude": 80.399
+  },
+  {
+    "name": "District General Hospital Kegalle",
+    "address": "Kegalle",
+    "province": "Sabaragamuwa",
+    "district": "Kegalle",
+    "phoneNumber": "+94 35 2222261",
+    "email": "kegalle@hospital.lk",
+    "latitude": 7.2513,
+    "longitude": 80.3464
+  },
+  {
+    "name": "Base Hospital Balangoda",
+    "address": "Balangoda",
+    "province": "Sabaragamuwa",
+    "district": "Ratnapura",
+    "phoneNumber": "+94 45 2282261",
+    "email": "balangoda@hospital.lk",
+    "latitude": 6.6466,
+    "longitude": 80.6995
+  },
+  {
+    "name": "Base Hospital Embilipitiya",
+    "address": "Embilipitiya",
+    "province": "Sabaragamuwa",
+    "district": "Ratnapura",
+    "phoneNumber": "+94 47 2232261",
+    "email": "embilipitiya@hospital.lk",
+    "latitude": 6.3439,
+    "longitude": 80.8489
+  },
+  {
+    "name": "Warakapola Base Hospital",
+    "address": "Warakapola",
+    "province": "Sabaragamuwa",
+    "district": "Kegalle",
+    "phoneNumber": "+94 35 2262261",
+    "email": "warakapola@hospital.lk",
+    "latitude": 7.226,
+    "longitude": 80.196
+  },
+  {
+    "name": "Teaching Hospital Badulla",
+    "address": "Badulla",
+    "province": "Uva",
+    "district": "Badulla",
+    "phoneNumber": "+94 55 2222261",
+    "email": "badulla@hospital.lk",
+    "latitude": 6.9897,
+    "longitude": 81.0557
+  },
+  {
+    "name": "District General Hospital Monaragala",
+    "address": "Monaragala",
+    "province": "Uva",
+    "district": "Monaragala",
+    "phoneNumber": "+94 55 2272261",
+    "email": "monaragala@hospital.lk",
+    "latitude": 6.8728,
+    "longitude": 81.3507
+  },
+  {
+    "name": "Base Hospital Bandarawela",
+    "address": "Bandarawela",
+    "province": "Uva",
+    "district": "Badulla",
+    "phoneNumber": "+94 57 2222261",
+    "email": "bandarawela@hospital.lk",
+    "latitude": 6.8296,
+    "longitude": 80.987
+  },
+  {
+    "name": "Base Hospital Wellawaya",
+    "address": "Wellawaya",
+    "province": "Uva",
+    "district": "Monaragala",
+    "phoneNumber": "+94 55 2252261",
+    "email": "wellawaya@hospital.lk",
+    "latitude": 6.737,
+    "longitude": 81.102
+  },
+  {
+    "name": "Diyatalawa Army Hospital",
+    "address": "Diyatalawa",
+    "province": "Uva",
+    "district": "Badulla",
+    "phoneNumber": "+94 57 2232261",
+    "email": "diyatalawa@hospital.lk",
+    "latitude": 6.804,
+    "longitude": 80.96
+  },
+  {
+    "name": "Lady Ridgeway Hospital for Children",
+    "address": "Colombo 8",
+    "province": "Western",
+    "district": "Colombo",
+    "phoneNumber": "+94 11 2693711",
+    "email": "lrh@hospital.lk",
+    "latitude": 6.917,
+    "longitude": 79.877
+  },
+  {
+    "name": "Castle Street Hospital for Women",
+    "address": "Colombo 8",
+    "province": "Western",
+    "district": "Colombo",
+    "phoneNumber": "+94 11 2696239",
+    "email": "castle@hospital.lk",
+    "latitude": 6.9098,
+    "longitude": 79.882
+  },
+  {
+    "name": "De Soysa Maternity Hospital",
+    "address": "Colombo 8",
+    "province": "Western",
+    "district": "Colombo",
+    "phoneNumber": "+94 11 2699773",
+    "email": "desoysa@hospital.lk",
+    "latitude": 6.9166,
+    "longitude": 79.8705
+  },
+  {
+    "name": "Sri Jayawardenepura General Hospital",
+    "address": "Thalapathpitiya, Nugegoda",
+    "province": "Western",
+    "district": "Colombo",
+    "phoneNumber": "+94 11 2778610",
+    "email": "sjgh@hospital.lk",
+    "latitude": 6.8679,
+    "longitude": 79.9214
+  },
+  {
+    "name": "Homagama Base Hospital",
+    "address": "Homagama",
+    "province": "Western",
+    "district": "Colombo",
+    "phoneNumber": "+94 11 2855200",
+    "email": "homagama@hospital.lk",
+    "latitude": 6.844,
+    "longitude": 80.002
+  },
+  {
+    "name": "Avissawella Base Hospital",
+    "address": "Avissawella",
+    "province": "Western",
+    "district": "Colombo",
+    "phoneNumber": "+94 36 2222261",
+    "email": "avissawella@hospital.lk",
+    "latitude": 6.9533,
+    "longitude": 80.21
+  }
+]

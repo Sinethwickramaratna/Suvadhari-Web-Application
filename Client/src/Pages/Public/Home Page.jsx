@@ -1,247 +1,283 @@
+import { Link } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
+import heroDoctor from '../../assets/images/hero-doctor.webp';
+import rolePatient from '../../assets/images/role-patient.webp';
+import roleDoctor from '../../assets/images/role-doctor.webp';
+import roleStaff from '../../assets/images/role-staff.webp';
+import { CountUp } from '../../components/MotionEffects';
+
+const IMG = {
+    patient: rolePatient,
+    doctor: roleDoctor,
+    staff: roleStaff,
+};
+
+const ROLES = [
+    {
+        role: 'PATIENT', img: IMG.patient, alt: 'Patient', tab: 'bg-electric-blue text-white',
+        points: ['Stay In Control Of Your Medical Data.', 'Share Records Only When You Choose.', 'Access Your Health History Anytime, Anywhere.'],
+    },
+    {
+        role: 'DOCTOR', img: IMG.doctor, alt: 'Doctor', tab: 'bg-sky text-ink',
+        points: ['View Complete Patient Histories Instantly.', 'Reduce Time Spent Searching Through Records.', 'Make Informed Decisions With Intelligent Insights.'],
+    },
+    {
+        role: 'MEDICAL STAFF', img: IMG.staff, alt: 'Medical Staff', tab: 'bg-accent text-navy',
+        points: ['Manage Verified Medical Records Securely.', 'Ensure Data Accuracy And Accountability.'],
+    },
+];
+
+const FEATURES = [
+    { icon: 'manage_accounts', title: 'Patient-Controlled Data Sharing', text: 'You decide who can access your records and for how long. Total privacy control at your fingertips.' },
+    { icon: 'lock_person', title: 'Secure & Encrypted Storage', text: 'Industry-grade AES-256 protection for all sensitive medical information, compliant with global standards.' },
+    { icon: 'query_stats', title: 'Smart Search & AI Assistance', text: 'Find critical details in seconds, not minutes. AI-driven insights help you navigate complex medical data.' },
+    { icon: 'hub', title: 'Connected Healthcare Network', text: "Access records across hospitals without duplication. A unified view of the patient's entire journey." },
+    { icon: 'history_edu', title: 'Transparent Access Logs', text: 'Know exactly when and how your data is used with immutable audit logs that ensure total transparency.' },
+];
+
+const INFRA = [
+    { title: 'High Availability and Performance', text: 'Uptime you can rely on for critical medical emergencies.' },
+    { title: 'Scalability from Local Clinics to National Systems', text: 'Flexible infrastructure that grows with your organization.' },
+    { title: 'Secure Authentication and Role-Based Access', text: 'Multi-factor security ensures only authorized eyes see the data.' },
+];
+
+const HERO_CHIPS = [
+    { icon: 'verified_user', label: 'Access Records Instantly' },
+    { icon: 'encrypted', label: 'Share Data Safely' },
+    { icon: 'insights', label: 'Smarter Healthcare' },
+];
+
+const ROLE_ICONS = { PATIENT: 'person', DOCTOR: 'stethoscope', 'MEDICAL STAFF': 'medical_services' };
 
 export default function HomePage() {
     return (
         <>
             <Navbar />
-            {/* Hero Section */}
-            <header className="hero-gradient pt-40 pb-32 md:pt-56 md:pb-48 text-white relative overflow-hidden" data-purpose="hero-header" style={{ backgroundImage: "linear-gradient(rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.9)), url('https://lh3.googleusercontent.com/aida-public/AB6AXuDpMe-Y0mmAJpvjvHgFMLFK8cAOHNj873Am1MVQYJUeC3rUhfolz8q5QQgKRdbeB2PPXmMit_uIMdvpgqEPfuxe0OpwB572c734FpbZJiiMNrfu28emmSDBAPe_K-Gf2DZ-f5h4l8VAbDAXd5zksmbog-zddAmVbMA6-yB9tO6l0AyxpbtSkXT5OsxrtJ3xQhgRC9slWl2BValaM9NTon6fc77Wdg5sE1QF4NwS3Exb4Je4dymITkjhcgCAKjBZZ9GU2tZNyafYy0j4')", backgroundSize: "cover", backgroundPosition: "center" }}>
-                <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none opacity-20">
-                    <div className="absolute -top-1/4 -left-1/4 w-1/2 h-1/2 bg-primary rounded-full blur-[120px] animate-float-glow"></div>
-                    <div className="absolute -bottom-1/4 -right-1/4 w-1/2 h-1/2 bg-blue-600 rounded-full blur-[120px] animate-float-glow-reverse"></div>
-                </div>
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-                    <h1 className="text-5xl md:text-8xl font-black leading-tight mb-8 tracking-tighter">
-                        Your Health. Your Data. <br />
-                        <span className="text-gradient">One Secure Platform.</span>
-                    </h1>
-                    <p className="text-xl md:text-2xl text-slate-300 mb-12 max-w-3xl mx-auto font-light leading-relaxed">
-                        SUVADHARI brings hospitals, doctors, and patients together through a secure, intelligent healthcare platform designed for fast decisions and complete data control.
-                    </p>
-                    <div className="max-w-4xl mx-auto glass-card p-8 md:p-12 rounded-2xl-custom shadow-glass mb-16">
-                        <div className="grid md:grid-cols-3 gap-8 mb-10">
-                            <div className="flex items-center justify-center space-x-3">
-                                <span className="material-symbols-outlined text-primary">verified_user</span>
-                                <span className="text-slate-200 font-medium">Access Records Instantly</span>
-                            </div>
-                            <div className="flex items-center justify-center space-x-3 md:border-x border-white/10">
-                                <span className="material-symbols-outlined text-primary">encrypted</span>
-                                <span className="text-slate-200 font-medium">Share Data Safely</span>
-                            </div>
-                            <div className="flex items-center justify-center space-x-3">
-                                <span className="material-symbols-outlined text-primary">insights</span>
-                                <span className="text-slate-200 font-medium">Smarter Healthcare</span>
-                            </div>
-                        </div>
-                        <div className="flex flex-col sm:flex-row justify-center gap-6">
-                            <button className="px-10 py-5 bg-primary hover:bg-electric-blue text-white font-bold rounded-xl-custom transition-all shadow-xl shadow-blue-500/20 text-lg">GET STARTED</button>
-                            <button className="px-10 py-5 bg-white/5 hover:bg-white/10 border border-white/20 text-white font-bold rounded-xl-custom transition-all text-lg backdrop-blur-sm">EXPLORE FEATURES</button>
-                        </div>
+            <main id="main-content">
+                {/* Hero: dark gridded stage, photo fading in from the right */}
+                <header className="relative isolate overflow-hidden bg-navy text-white" data-purpose="hero-header">
+                    <div className="absolute inset-0 -z-10 grid-lines" aria-hidden="true"></div>
+                    {/* Doctor portrait fading into the navy stage from the left */}
+                    <div className="absolute inset-y-0 right-0 -z-20 w-full lg:w-[52%] overflow-hidden" aria-hidden="true">
+                        <img src={heroDoctor} alt="" fetchPriority="high" className="w-full h-full object-cover object-[50%_15%] scale-105 animate-[hero-zoom_14s_ease-out_both]" />
+                        <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/85 to-navy/10 lg:via-navy/25 lg:to-transparent"></div>
+                        <div className="absolute inset-0 bg-gradient-to-t from-navy via-transparent to-navy/20"></div>
+                        <div className="absolute inset-0 bg-electric-blue/10 mix-blend-multiply"></div>
                     </div>
-                    <div className="flex items-center justify-center space-x-4 text-slate-400 text-sm tracking-widest uppercase">
-                        <span className="material-symbols-outlined text-green-400">shield</span>
-                        <span>100% Secure &amp; Encrypted Data</span>
-                    </div>
-                </div>
-            </header>
+                    <div className="absolute -z-10 -left-40 top-1/3 w-[36rem] h-[36rem] rounded-full bg-[radial-gradient(circle,rgba(13,127,242,0.28),transparent_65%)] animate-drift" aria-hidden="true"></div>
 
-            {/* Trust Bar */}
-            <section className="bg-white py-16" data-purpose="trust-bar">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="flex flex-wrap justify-center gap-12 md:gap-32 items-center mb-12">
-                        <div className="flex items-center space-x-3 text-slate-300 hover:text-primary transition-colors cursor-default grayscale hover:grayscale-0">
-                            <span className="material-symbols-outlined text-3xl">verified</span>
-                            <span className="uppercase tracking-[0.2em] font-extrabold text-xs">TRUSTED</span>
-                        </div>
-                        <div className="flex items-center space-x-3 text-slate-300 hover:text-primary transition-colors cursor-default grayscale hover:grayscale-0">
-                            <span className="material-symbols-outlined text-3xl">lock</span>
-                            <span className="uppercase tracking-[0.2em] font-extrabold text-xs">SECURE</span>
-                        </div>
-                        <div className="flex items-center space-x-3 text-slate-300 hover:text-primary transition-colors cursor-default grayscale hover:grayscale-0">
-                            <span className="material-symbols-outlined text-3xl">person_search</span>
-                            <span className="uppercase tracking-[0.2em] font-extrabold text-xs">PATIENT-FIRST</span>
-                        </div>
-                    </div>
-                    <div className="max-w-3xl mx-auto text-center">
-                        <p className="text-slate-400 text-lg italic leading-relaxed font-light">"Built with Modern Security Standards and Intelligent Tools to Protect Sensitive Health Data While Improving Clinical Efficiency."</p>
-                    </div>
-                </div>
-            </section>
-
-            {/* Mission */}
-            <section className="section-padding bg-slate-50/50" data-purpose="mission-section" id="about">
-                <div className="max-w-4xl mx-auto px-4 text-center">
-                    <h2 className="text-primary font-bold tracking-widest text-sm mb-4">WHAT WE DO?</h2>
-                    <h3 className="text-3xl md:text-5xl font-bold text-secondary mb-8 leading-tight">
-                        SUVADHARI is a unified digital healthcare platform for managing and sharing medical records securely—connecting patients and professionals in one place.
-                    </h3>
-                </div>
-            </section>
-
-            {/* Benefits */}
-            <section className="section-padding bg-slate-50" data-purpose="benefits-section" id="how-it-works" style={{ backgroundImage: "linear-gradient(rgba(248, 250, 252, 0.97), rgba(248, 250, 252, 0.97)), url('https://lh3.googleusercontent.com/aida-public/AB6AXuDqgmGc3So0HHPG7k-Yie3bD4npkYra-0voEJIZuI7y6ultKi5ey7ynCk-SRXTW6Td_DA9PB_u8-j9NVEb1ahJUt5D44X9Ujd0pZzv81OSQiQ74JM0rgjCdM2BCb74qnvmNGfsN5OBC6xvawSXKS5x6wIg4NxwQADcUO8AvbM83WvYym22-noFn-CzjjwnnzqrZJ3S9tGeRjlhbrt6GT0DIqYjHLdMJVuDbKEZdhB3UuF-2RnbJ9A7x285OpU6Xxt8L9Jc3wg1rd_eV')", backgroundSize: "400px", backgroundRepeat: "repeat" }}>
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="text-center mb-16">
-                        <h2 className="text-primary font-bold tracking-widest text-sm mb-4">HOW IT HELPS?</h2>
-                        <p className="text-3xl font-bold text-secondary">Designed for Everyone in Healthcare</p>
-                    </div>
-                    <div className="grid md:grid-cols-3 gap-8">
-                        {/* Patient Card */}
-                        <div className="bg-white p-10 rounded-2xl-custom shadow-layered hover:shadow-2xl hover:scale-[1.03] transition-all duration-500 border border-gray-50 flex flex-col">
-                            <div className="mb-8 overflow-hidden rounded-xl-custom h-56 relative group">
-                                <img alt="Patient" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDWiOS3QZPGSc1Sr9EbYCa8JDNGMXGxCLiRqAJ8w5Ovym53DxrpOWeEc0sjruGv2rL6J635Q9ZjBqRbb2Biy_KLe5kCwIgdVPVZhPv5B6yZBosJ7IWfnm9VitMp1movUZRyJtWPycig5yuad4GjqWBO8lli-1PUoyxBaR_2eCbLy3oP1YV6pXLcQ5V5DydNf-lzaJ1ggRnW9-ytzFZgn9ddesiNTb8WIqJex0EcWbZ2dfuCYHU3hTgliqqNSiQT64y3W9LOSvLqzAFU" />
-                                <div className="absolute inset-0 bg-primary/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    <div className="page-wrap relative min-h-[100svh] lg:min-h-[54rem] flex flex-col justify-center pt-32 pb-36">
+                        <div className="max-w-[42rem]">
+                            <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 backdrop-blur px-3.5 py-1.5 eyebrow text-blue-100 mb-8 animate-rise">
+                                <span className="relative flex w-1.5 h-1.5" aria-hidden="true">
+                                    <span className="absolute inset-0 rounded-full bg-sky animate-ping"></span>
+                                    <span className="relative w-1.5 h-1.5 rounded-full bg-sky"></span>
+                                </span>
+                                Trusted. Secure. Patient-First.
+                            </p>
+                            <h1 className="font-display font-light text-[3.1rem] sm:text-7xl lg:text-[5.4rem] leading-[0.98] tracking-[-0.045em] mb-7">
+                                <span className="block animate-rise" style={{ animationDelay: '0.08s' }}>Your Health.</span>
+                                <span className="block animate-rise" style={{ animationDelay: '0.18s' }}>Your Data.</span>
+                                <span className="block animate-rise text-blue-200/90" style={{ animationDelay: '0.28s' }}>One Secure Platform.</span>
+                            </h1>
+                            <p className="text-lg text-white/75 leading-relaxed max-w-[32rem] mb-9 animate-rise" style={{ animationDelay: '0.4s' }}>
+                                SUVADHARI brings hospitals, doctors, and patients together through a secure, intelligent healthcare platform designed for fast decisions and complete data control.
+                            </p>
+                            <div className="flex flex-col sm:flex-row gap-3 mb-10 animate-rise" style={{ animationDelay: '0.5s' }}>
+                                <Link to="/register" className="btn btn-primary btn-lg group/cta">
+                                    Get Started — It&apos;s Free
+                                    <span className="material-symbols-outlined text-[20px] transition-transform duration-300 group-hover/cta:translate-x-1" aria-hidden="true">arrow_forward</span>
+                                </Link>
+                                <Link to="/features" className="btn btn-on-dark btn-lg">
+                                    Explore Features
+                                    <span className="material-symbols-outlined text-[20px]" aria-hidden="true">apps</span>
+                                </Link>
                             </div>
-                            <h4 className="text-2xl font-black text-secondary mb-8 flex items-center">
-                                <span className="w-2 h-8 bg-primary rounded-full mr-4"></span>
-                                PATIENT
-                            </h4>
-                            <ul className="space-y-5 text-slate-500 flex-grow">
-                                <li className="flex items-start"><span className="material-symbols-outlined text-primary text-xl mr-3">check_circle</span> Stay In Control Of Your Medical Data.</li>
-                                <li className="flex items-start"><span className="material-symbols-outlined text-primary text-xl mr-3">check_circle</span> Share Records Only When You Choose.</li>
-                                <li className="flex items-start"><span className="material-symbols-outlined text-primary text-xl mr-3">check_circle</span> Access Your Health History Anytime, Anywhere.</li>
+                            <ul className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-5" data-stagger="up" data-stagger-step="90">
+                                {HERO_CHIPS.map((chip) => (
+                                    <li key={chip.label} className="glass-chip">
+                                        <span className="material-symbols-outlined text-[20px] text-sky shrink-0" aria-hidden="true">{chip.icon}</span>
+                                        <span className="text-sm font-medium leading-snug">{chip.label}</span>
+                                    </li>
+                                ))}
                             </ul>
+                            <p className="flex items-center gap-2 text-sm text-white/60 animate-rise" style={{ animationDelay: '0.7s' }}>
+                                <span className="material-symbols-outlined text-[18px] text-sky" aria-hidden="true">check</span>
+                                100% Secure &amp; Encrypted Data
+                            </p>
                         </div>
-                        {/* Doctor Card */}
-                        <div className="bg-white p-10 rounded-2xl-custom shadow-2xl hover:scale-[1.03] transition-all duration-500 ring-4 ring-primary/5 relative -top-4 flex flex-col">
-                            <div className="mb-8 overflow-hidden rounded-xl-custom h-56 relative group">
-                                <img alt="Doctor" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCnoSTlIZTvemwqODpVEoJBNsdqMeOA2ZBPJCeMVchEgn4TL23jYMtcQCPXub9SVtLNIwfWZOpx18TiuV4vmas1VM6s93PvRwmDh5sLpuLza5jipCWgbrOcVTxnaK9cANSyZ5u231CvKkT5Abtd1yznvVOE7dqlQaYY7A_n0MRIahV5ktgRrOxRU3wqkf7GSeO-7quYLddjqfh1Hpty9GM-bDu5q8CUaWCa35DY2gpJwjRhn2u1fGEquch9om9nfcPSr4jiDMXhu7pb" />
-                                <div className="absolute inset-0 bg-primary/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                            </div>
-                            <h4 className="text-2xl font-black text-secondary mb-8 flex items-center">
-                                <span className="w-2 h-8 bg-primary rounded-full mr-4"></span>
-                                DOCTOR
-                            </h4>
-                            <ul className="space-y-5 text-slate-500 flex-grow">
-                                <li className="flex items-start"><span className="material-symbols-outlined text-primary text-xl mr-3">check_circle</span> View Complete Patient Histories Instantly.</li>
-                                <li className="flex items-start"><span className="material-symbols-outlined text-primary text-xl mr-3">check_circle</span> Reduce Time Spent Searching Through Records.</li>
-                                <li className="flex items-start"><span className="material-symbols-outlined text-primary text-xl mr-3">check_circle</span> Make Informed Decisions With Intelligent Insights.</li>
-                            </ul>
-                        </div>
-                        {/* Medical Staff Card */}
-                        <div className="bg-white p-10 rounded-2xl-custom shadow-layered hover:shadow-2xl hover:scale-[1.03] transition-all duration-500 border border-gray-50 flex flex-col">
-                            <div className="mb-8 overflow-hidden rounded-xl-custom h-56 relative group">
-                                <img alt="Medical Staff" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBU1CjI8RUWk_yXcxsi2wO7uRqI5-v75qGMIbzThCwmR8o3pWUlxs9l0ovUWC1jkA0RLll3BZu0fQ7hLFDrAuuu8mx7m5MsN0QO50xaVckXCtQBPlMQH-BJlhacZ-CywBbK0huYlue034t1ABpVbRNis4CZY8SoXa1NYn_IO1vOyMpAx2NEYinQDZbctiqMyiHxKFVO9YtgZBIlaRWZV7i-H-86Hukd63moGQwt1CBmFjcngb2RxoR2uBpp7GtmBX7ca2AIU8fkSgzl" />
-                                <div className="absolute inset-0 bg-primary/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                            </div>
-                            <h4 className="text-2xl font-black text-secondary mb-8 flex items-center">
-                                <span className="w-2 h-8 bg-primary rounded-full mr-4"></span>
-                                MEDICAL STAFF
-                            </h4>
-                            <ul className="space-y-5 text-slate-500 flex-grow">
-                                <li className="flex items-start"><span className="material-symbols-outlined text-primary text-xl mr-3">check_circle</span> Manage Verified Medical Records Securely.</li>
-                                <li className="flex items-start"><span className="material-symbols-outlined text-primary text-xl mr-3">check_circle</span> Ensure Data Accuracy And Accountability.</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </section>
 
-            {/* Features */}
-            <section className="section-padding bg-secondary text-white" data-purpose="features-grid" id="features" style={{ backgroundImage: "linear-gradient(rgba(10, 26, 58, 0.98), rgba(10, 26, 58, 0.98)), url('https://lh3.googleusercontent.com/aida-public/AB6AXuDqgmGc3So0HHPG7k-Yie3bD4npkYra-0voEJIZuI7y6ultKi5ey7ynCk-SRXTW6Td_DA9PB_u8-j9NVEb1ahJUt5D44X9Ujd0pZzv81OSQiQ74JM0rgjCdM2BCb74qnvmNGfsN5OBC6xvawSXKS5x6wIg4NxwQADcUO8AvbM83WvYym22-noFn-CzjjwnnzqrZJ3S9tGeRjlhbrt6GT0DIqYjHLdMJVuDbKEZdhB3UuF-2RnbJ9A7x285OpU6Xxt8L9Jc3wg1rd_eV')", backgroundSize: "300px", backgroundRepeat: "repeat", backgroundBlendMode: "overlay" }}>
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="text-center mb-16">
-                        <h2 className="text-primary font-bold tracking-widest text-sm mb-4">WHY CHOOSE SUVADHARI?</h2>
-                        <p className="text-3xl font-bold">Cutting-edge features for modern care</p>
-                    </div>
-                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {/* Feature 1 */}
-                        <div className="glass-card p-10 rounded-2xl-custom hover:bg-white/10 hover:scale-[1.03] transition-all duration-400 group">
-                            <div className="w-14 h-14 bg-primary/20 rounded-2xl flex items-center justify-center mb-8 group-hover:bg-primary transition-colors">
-                                <span className="material-symbols-outlined text-primary text-3xl group-hover:text-white">manage_accounts</span>
-                            </div>
-                            <h5 className="text-2xl font-bold mb-4">Patient-Controlled Data Sharing</h5>
-                            <p className="text-slate-400 leading-relaxed">You decide who can access your records and for how long. Total privacy control at your fingertips.</p>
+                        {/* Floating status card */}
+                        <div className="hidden md:flex absolute right-5 sm:right-8 bottom-24 lg:bottom-28 w-[22rem] items-center gap-4 rounded-2xl bg-white text-ink p-4 pr-5 shadow-[0_30px_60px_-24px_rgba(0,0,0,0.6)] animate-rise" style={{ animationDelay: '0.9s' }}>
+                            <span className="w-11 h-11 shrink-0 rounded-full bg-accent text-electric-blue flex items-center justify-center">
+                                <span className="material-symbols-outlined" aria-hidden="true">monitor_heart</span>
+                            </span>
+                            <span className="min-w-0 flex-1">
+                                <span className="flex items-center gap-1.5 eyebrow text-slate-500 mb-0.5">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                                    System Uptime
+                                </span>
+                                <span className="block text-sm font-semibold leading-snug">Reliable Infrastructure for Life-Critical Services</span>
+                            </span>
+                            <span className="font-display text-2xl font-medium text-electric-blue tracking-tight">99.9%</span>
                         </div>
-                        {/* Feature 2 */}
-                        <div className="glass-card p-10 rounded-2xl-custom hover:bg-white/10 hover:scale-[1.03] transition-all duration-400 group">
-                            <div className="w-14 h-14 bg-primary/20 rounded-2xl flex items-center justify-center mb-8 group-hover:bg-primary transition-colors">
-                                <span className="material-symbols-outlined text-primary text-3xl group-hover:text-white">lock_person</span>
-                            </div>
-                            <h5 className="text-2xl font-bold mb-4">Secure &amp; Encrypted Storage</h5>
-                            <p className="text-slate-400 leading-relaxed">Industry-grade AES-256 protection for all sensitive medical information, compliant with global standards.</p>
-                        </div>
-                        {/* Feature 3 */}
-                        <div className="glass-card p-10 rounded-2xl-custom hover:bg-white/10 hover:scale-[1.03] transition-all duration-400 group">
-                            <div className="w-14 h-14 bg-primary/20 rounded-2xl flex items-center justify-center mb-8 group-hover:bg-primary transition-colors">
-                                <span className="material-symbols-outlined text-primary text-3xl group-hover:text-white">query_stats</span>
-                            </div>
-                            <h5 className="text-2xl font-bold mb-4">Smart Search &amp; AI Assistance</h5>
-                            <p className="text-slate-400 leading-relaxed">Find critical details in seconds, not minutes. AI-driven insights help you navigate complex medical data.</p>
-                        </div>
-                        {/* Feature 4 */}
-                        <div className="glass-card p-10 rounded-2xl-custom hover:bg-white/10 hover:scale-[1.03] transition-all duration-400 group">
-                            <div className="w-14 h-14 bg-primary/20 rounded-2xl flex items-center justify-center mb-8 group-hover:bg-primary transition-colors">
-                                <span className="material-symbols-outlined text-primary text-3xl group-hover:text-white">hub</span>
-                            </div>
-                            <h5 className="text-2xl font-bold mb-4">Connected Healthcare Network</h5>
-                            <p className="text-slate-400 leading-relaxed">Access records across hospitals without duplication. A unified view of the patient's entire journey.</p>
-                        </div>
-                        {/* Feature 5 */}
-                        <div className="glass-card p-10 rounded-2xl-custom hover:bg-white/10 hover:scale-[1.03] transition-all duration-400 group md:col-span-2 lg:col-span-1">
-                            <div className="w-14 h-14 bg-primary/20 rounded-2xl flex items-center justify-center mb-8 group-hover:bg-primary transition-colors">
-                                <span className="material-symbols-outlined text-primary text-3xl group-hover:text-white">history_edu</span>
-                            </div>
-                            <h5 className="text-2xl font-bold mb-4">Transparent Access Logs</h5>
-                            <p className="text-slate-400 leading-relaxed">Know exactly when and how your data is used with immutable audit logs that ensure total transparency.</p>
-                        </div>
-                    </div>
-                </div>
-            </section>
 
-            {/*  Infrastructure */}
-            <section className="section-padding bg-white overflow-hidden" data-purpose="infrastructure-highlights">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="grid lg:grid-cols-2 gap-16 items-center">
-                        <div>
-                            <h3 className="text-3xl font-bold text-secondary mb-8 leading-snug">
-                                SUVADHARI is Powered By Modern Cloud Technologies and Intelligent Systems to Ensure:
-                            </h3>
-                            <div className="space-y-6">
-                                <div className="flex items-center space-x-4">
-                                    <div className="w-1 h-12 bg-primary rounded-full"></div>
-                                    <div>
-                                        <h6 className="font-bold text-xl">High Availability and Performance</h6>
-                                        <p className="text-slate-500">Uptime you can rely on for critical medical emergencies.</p>
-                                    </div>
-                                </div>
-                                <div className="flex items-center space-x-4">
-                                    <div className="w-1 h-12 bg-primary rounded-full"></div>
-                                    <div>
-                                        <h6 className="font-bold text-xl">Scalability from Local Clinics to National Systems</h6>
-                                        <p className="text-slate-500">Flexible infrastructure that grows with your organization.</p>
-                                    </div>
-                                </div>
-                                <div className="flex items-center space-x-4">
-                                    <div className="w-1 h-12 bg-primary rounded-full"></div>
-                                    <div>
-                                        <h6 className="font-bold text-xl">Secure Authentication and Role-Based Access</h6>
-                                        <p className="text-slate-500">Multi-factor security ensures only authorized eyes see the data.</p>
-                                    </div>
-                                </div>
+                        <a href="#about" className="absolute left-1/2 -translate-x-1/2 bottom-8 flex items-center gap-1.5 eyebrow text-white/55 hover:text-white transition-colors">
+                            What we do?
+                            <span className="material-symbols-outlined text-[16px] animate-bounce" aria-hidden="true">arrow_downward</span>
+                        </a>
+                    </div>
+                </header>
+
+                {/* Trust bar */}
+                <section className="border-b border-slate-200 bg-white" data-purpose="trust-bar">
+                    <div className="page-wrap py-10 md:py-12 grid md:grid-cols-[1fr_auto] gap-8 items-center">
+                        <p className="font-display text-xl md:text-2xl font-light text-slate-700 leading-snug tracking-[-0.02em] max-w-2xl" data-reveal="blur">
+                            &ldquo;Built with Modern Security Standards and Intelligent Tools to Protect Sensitive Health Data While Improving Clinical Efficiency.&rdquo;
+                        </p>
+                        <ul className="flex flex-wrap gap-2.5" data-stagger="up" data-stagger-step="120">
+                            {[
+                                { icon: 'verified', label: 'Trusted' },
+                                { icon: 'lock', label: 'Secure' },
+                                { icon: 'person_search', label: 'Patient-First' },
+                            ].map((item) => (
+                                <li key={item.label} className="group flex items-center gap-2 rounded-full border border-slate-200 bg-paper px-4 py-2 text-sm font-semibold text-navy transition-colors hover:border-primary/40 hover:bg-accent">
+                                    <span className="material-symbols-outlined text-[20px] text-electric-blue transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-125 group-hover:-rotate-12" aria-hidden="true">{item.icon}</span>
+                                    {item.label}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                </section>
+
+                {/* Mission */}
+                <section className="py-24 md:py-32 bg-white" data-purpose="mission-section" id="about">
+                    <div className="page-wrap">
+                        <div className="section-tab"><span>What we do?</span></div>
+                        <h2 className="font-light text-[2rem] sm:text-5xl md:text-[3.5rem] leading-[1.08] tracking-[-0.04em] text-ink max-w-5xl" data-reveal="blur">
+                            SUVADHARI is a unified digital healthcare platform for managing and sharing medical records securely—connecting patients and professionals in one place.
+                        </h2>
+                    </div>
+                </section>
+
+                {/* Benefits: one card per role */}
+                <section className="pb-24 md:pb-32 bg-white" data-purpose="benefits-section" id="how-it-works">
+                    <div className="page-wrap">
+                        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
+                            <div>
+                                <div className="section-tab"><span>How it helps?</span></div>
+                                <h2 className="text-3xl md:text-5xl text-ink" data-reveal="up">Designed for Everyone in Healthcare</h2>
                             </div>
                         </div>
-                        <div className="relative">
-                            <div className="absolute -inset-4 bg-primary/5 rounded-[40px] blur-2xl"></div>
-                            <div className="relative bg-white rounded-2xl-custom p-16 shadow-layered border border-gray-100 flex items-center justify-center hover:shadow-2xl hover:scale-[1.03] transition-all duration-500">
-                                <div className="text-center">
-                                    <div className="relative inline-block mb-6">
-                                        <p className="text-7xl md:text-8xl font-black text-primary">99.9<span className="text-4xl">%</span></p>
-                                        <div className="absolute -right-4 -top-4 w-12 h-12 bg-green-500 rounded-full flex items-center justify-center text-white shadow-lg border-4 border-white">
-                                            <span className="material-symbols-outlined text-xl font-bold">check</span>
+                        <div className="grid md:grid-cols-3 gap-5" data-stagger="up" data-stagger-step="150">
+                            {ROLES.map((r) => (
+                                <article key={r.role} className="group">
+                                    <div className="hover-lift h-full rounded-3xl border border-slate-200 bg-paper p-3 flex flex-col">
+                                        <div className="relative aspect-[4/3] overflow-hidden rounded-[1.25rem] bg-accent">
+                                            <img alt={r.alt} loading="lazy" className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110" src={r.img} />
+                                            <div className="absolute inset-0 bg-gradient-to-t from-navy/50 via-transparent to-transparent" aria-hidden="true"></div>
+                                            <h3 className="absolute left-3 bottom-3 inline-flex items-center gap-2 rounded-full bg-white/95 backdrop-blur pl-2 pr-4 py-1.5 font-sans text-[0.9375rem] font-semibold tracking-normal text-navy">
+                                                <span className="w-7 h-7 rounded-full bg-electric-blue text-white flex items-center justify-center">
+                                                    <span className="material-symbols-outlined text-[16px]" aria-hidden="true">{ROLE_ICONS[r.role]}</span>
+                                                </span>
+                                                {r.role.charAt(0) + r.role.slice(1).toLowerCase()}
+                                            </h3>
                                         </div>
+                                        <ul className="space-y-3 text-slate-700 p-4 pt-5">
+                                            {r.points.map((p) => (
+                                                <li key={p} className="flex items-start gap-3 text-[0.9375rem]">
+                                                    <span className="material-symbols-outlined text-electric-blue text-[20px] shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                                                    {p}
+                                                </li>
+                                            ))}
+                                        </ul>
                                     </div>
-                                    <p className="text-secondary font-black tracking-[0.2em] text-lg mb-2 uppercase">SYSTEM UPTIME</p>
-                                    <p className="text-slate-400 text-sm">Reliable Infrastructure for Life-Critical Services</p>
-                                </div>
+                                </article>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+
+                {/* Features: dark gridded band */}
+                <section className="relative isolate overflow-hidden bg-navy text-white py-24 md:py-32" data-purpose="features-grid" id="features">
+                    <div className="absolute inset-0 -z-10 grid-lines" aria-hidden="true"></div>
+                    <div className="absolute -z-10 -right-40 -top-40 w-[40rem] h-[40rem] rounded-full bg-[radial-gradient(circle,rgba(13,127,242,0.3),transparent_65%)] animate-drift" aria-hidden="true"></div>
+                    <div className="page-wrap grid lg:grid-cols-[24rem_1fr] gap-12 lg:gap-20">
+                        <div>
+                            <div className="section-tab section-tab-light"><span>Why choose SUVADHARI?</span></div>
+                            <h2 className="font-light text-4xl md:text-[3.25rem] leading-[1.05] tracking-[-0.04em] lg:sticky lg:top-28" data-reveal="left">Cutting-edge features for modern care</h2>
+                        </div>
+                        <ul className="grid gap-3" data-stagger="right" data-stagger-step="110">
+                            {FEATURES.map((f) => (
+                                <li key={f.title} className="group glass-chip !items-start !p-5 sm:!p-6 !rounded-3xl gap-5">
+                                    <span className="w-12 h-12 shrink-0 rounded-2xl bg-white/10 text-sky flex items-center justify-center transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:bg-sky group-hover:text-navy group-hover:-rotate-6">
+                                        <span className="material-symbols-outlined" aria-hidden="true">{f.icon}</span>
+                                    </span>
+                                    <div>
+                                        <h3 className="text-xl md:text-2xl mb-1.5 transition-colors duration-300 group-hover:text-blue-200">{f.title}</h3>
+                                        <p className="text-white/70 max-w-xl text-[0.9375rem]">{f.text}</p>
+                                    </div>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                </section>
+
+                {/* Infrastructure */}
+                <section className="py-24 md:py-32 bg-white" data-purpose="infrastructure-highlights">
+                    <div className="page-wrap grid lg:grid-cols-[1.15fr_1fr] gap-14 items-center">
+                        <div>
+                            <h2 className="text-3xl md:text-[2.6rem] leading-[1.1] text-ink mb-10 max-w-xl" data-reveal="up">
+                                SUVADHARI is Powered By Modern Cloud Technologies and Intelligent Systems to Ensure:
+                            </h2>
+                            <ul className="space-y-3" data-stagger="left" data-stagger-step="120">
+                                {INFRA.map((item) => (
+                                    <li key={item.title} className="group flex gap-4 rounded-2xl border border-slate-200 bg-paper p-5 transition-colors hover:border-primary/40 hover:bg-accent/60">
+                                        <span className="icon-tile !rounded-full">
+                                            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">check</span>
+                                        </span>
+                                        <div>
+                                            <h3 className="font-sans text-base font-semibold text-ink tracking-normal mb-0.5">{item.title}</h3>
+                                            <p className="text-slate-600 text-[0.9375rem]">{item.text}</p>
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                        <div className="relative isolate overflow-hidden rounded-[2rem] bg-gradient-to-br from-primary via-electric-blue to-[#1D4ED8] text-white p-8 sm:p-12 shadow-[var(--shadow-lift)]" data-reveal="zoom">
+                            <div className="absolute inset-0 -z-10 grid-lines opacity-70" aria-hidden="true"></div>
+                            <p className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 eyebrow mb-10">
+                                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span>
+                                System Uptime
+                            </p>
+                            <p className="font-display font-light leading-none text-[6rem] sm:text-[8.5rem] tracking-[-0.05em]">
+                                <CountUp value={99.9} decimals={1} /><span className="text-[0.4em] align-top ml-1">%</span>
+                            </p>
+                            <p className="mt-6 text-white/85 text-lg max-w-xs">Reliable Infrastructure for Life-Critical Services</p>
+                        </div>
+                    </div>
+                </section>
+
+                {/* Final CTA */}
+                <section className="pb-24 md:pb-32 bg-white" data-purpose="final-cta">
+                    <div className="page-wrap">
+                        <div className="relative isolate overflow-hidden rounded-[2rem] bg-navy text-white px-6 py-14 sm:p-16 text-center" data-reveal="zoom">
+                            <div className="absolute inset-0 -z-10 grid-lines" aria-hidden="true"></div>
+                            <div className="absolute -z-10 left-1/2 -translate-x-1/2 -bottom-60 w-[48rem] h-[30rem] rounded-full bg-[radial-gradient(circle,rgba(13,127,242,0.45),transparent_65%)] animate-drift" aria-hidden="true"></div>
+                            <h2 className="font-light text-3xl sm:text-5xl tracking-[-0.04em] mb-4 max-w-2xl mx-auto">Ready to take control of your health records?</h2>
+                            <p className="text-white/70 text-lg max-w-xl mx-auto mb-9">Create your free account in a few minutes. You decide who sees your data — always.</p>
+                            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                                <Link to="/register" className="btn btn-primary btn-lg group/cta">
+                                    Create Your Account
+                                    <span className="material-symbols-outlined text-[20px] transition-transform duration-300 group-hover/cta:translate-x-1" aria-hidden="true">arrow_forward</span>
+                                </Link>
+                                <Link to="/how-it-works" className="btn btn-on-dark btn-lg">See How It Works</Link>
                             </div>
                         </div>
                     </div>
-                </div>
-            </section>
-
-            {/* Footer */}
+                </section>
+            </main>
             <Footer />
         </>
     );

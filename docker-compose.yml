@@ -1,21 +1,25 @@
 services:
+  # Spring Boot API. PostgreSQL (user management) and MongoDB (documents) run on the host
+  # machine, so inside the container they are reached through host.docker.internal.
   backend:
-    build: ./Server
+    build: ./Backend
     ports:
       - "5000:5000"
-    volumes:
-      - ./Server:/app
-      - /app/node_modules
     env_file:
-      - ./Server/.env
+      - ./Backend/.env
     environment:
-      - CHOKIDAR_USEPOLLING=true
-    command: nodemon -L server.js
+      - BACKEND_PORT=5000
+      - POSTGRES_HOST=host.docker.internal
+      - MONGO_URI=mongodb://host.docker.internal:27017/suvadhariDatabase
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./Backend/logs:/app/logs
 
   frontend:
     build: ./Client
     ports:
-      - "3000:3000"
+      - "3001:3000"
     volumes:
       - ./Client:/app
       - /app/node_modules
@@ -23,5 +27,7 @@ services:
       - ./Client/.env
     environment:
       - HOST=0.0.0.0
+    # vite.config.js uses port 4000 for local runs; inside Docker, serve on 3000 to match the port mapping
+    command: npm run dev -- --host 0.0.0.0 --port 3000 --strictPort
     depends_on:
       - backend

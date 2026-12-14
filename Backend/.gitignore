@@ -1,0 +1,13 @@
+target/
+logs/
+.env
+!.mvn/wrapper/maven-wrapper.properties
+
+### IDE ###
+.idea
+*.iml
+.vscode/
+.classpath
+.project
+.settings
+.factorypath

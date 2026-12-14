@@ -1,0 +1,24 @@
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
+
+/**
+ * Scrolls to the top on every route change (React Router keeps the old
+ * scroll position by default), or to the matching element when the URL
+ * contains a hash such as /contact#message-form.
+ */
+export default function ScrollToTop() {
+    const { pathname, hash } = useLocation();
+
+    useEffect(() => {
+        if (hash) {
+            const el = document.getElementById(hash.slice(1));
+            if (el) {
+                el.scrollIntoView();
+                return;
+            }
+        }
+        window.scrollTo(0, 0);
+    }, [pathname, hash]);
+
+    return null;
+}

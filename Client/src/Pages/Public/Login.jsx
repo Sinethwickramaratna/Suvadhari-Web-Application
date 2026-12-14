@@ -1,204 +1,135 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import Navbar from '../../components/Navbar';
-import Footer from '../../components/Footer';
+import { Link } from 'react-router-dom';
+import AuthShell, { AuthHeading } from '../../components/AuthShell';
+import { useAuth } from '../../auth/AuthContext';
 import logger from '../../utils/logger';
 
+/**
+ * One login for every role. The user enters their username or email; the backend finds
+ * the account and its role, and the route guard (RedirectIfAuthenticated) then opens that
+ * role's view.
+ */
 export default function Login() {
-    const [selectedRole, setSelectedRole] = useState('Patient');
-    const [email, setEmail] = useState('');
+    const { login } = useAuth();
+    const [identifier, setIdentifier] = useState('');
     const [password, setPassword] = useState('');
+    const [rememberMe, setRememberMe] = useState(false);
     const [error, setError] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
-    const navigate = useNavigate();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
         setIsLoading(true);
-
-        logger.user('Login Attempt', { email, role: selectedRole });
+        logger.user('Login Attempt', { identifier, rememberMe });
 
         try {
-            const apiBaseURL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
-            const response = await fetch(`${apiBaseURL}/auth/login`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, password, role: selectedRole }),
-                credentials: 'include',
-            });
-
-            logger.api('POST', `${apiBaseURL}/auth/login`, response.status, { email, role: selectedRole });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                logger.error('Login', 'Login failed', new Error(data.message));
-                throw new Error(data.message || 'Login failed');
-            }
-
-            logger.info('Login', 'Login successful', { email, role: data.user.role });
-
-            // Store user info (token is now in a secure cookie)
-            localStorage.setItem('user', JSON.stringify(data.user));
-
-            // Role-based redirection
-            if (data.user.role === 'Patient') {
-                const target = data.user.isFirstLogin ? '/family-members' : '/patient-dashboard';
-                logger.user('Login Redirect', { route: target, firstLogin: data.user.isFirstLogin });
-                navigate(target);
-            } else {
-                const roleRoutes = {
-                    'Doctor': '/doctor-dashboard',
-                    'Admin': '/admin-dashboard',
-                    'Pharmacy': '/pharmacy-dashboard'
-                };
-                const targetRoute = roleRoutes[data.user.role] || '/dashboard';
-                logger.user('Login Redirect', { route: targetRoute });
-                navigate(targetRoute);
-            }
-
+            const user = await login({ identifier: identifier.trim(), password, rememberMe });
+            logger.info('Login', 'Login successful', { username: user.username, role: user.role });
+            // No navigate() here: RedirectIfAuthenticated re-renders and sends the user on.
         } catch (err) {
-            logger.error('Login', 'Login error', err);
+            logger.error('Login', 'Login failed', err);
             setError(err.message);
-        } finally {
             setIsLoading(false);
         }
     };
 
     return (
-        <div className="hero-gradient min-h-screen flex flex-col font-sans relative overflow-hidden">
-            <Navbar />
+        <AuthShell>
+            <AuthHeading title="Log in to your account">
+                Welcome back! Patients, doctors, pharmacies and admins all sign in here.
+            </AuthHeading>
 
-            {/* Background Orbs */}
-            <div className="fixed inset-0 overflow-hidden pointer-events-none opacity-20 z-0">
-                <div className="absolute -top-1/4 -left-1/4 w-1/2 h-1/2 bg-primary rounded-full blur-[120px]"></div>
-                <div className="absolute -bottom-1/4 -right-1/4 w-1/2 h-1/2 bg-blue-600 rounded-full blur-[120px]"></div>
-            </div>
+            {error && (
+                <div className="notice notice-error mb-6 animate-shake" role="alert">
+                    <span className="material-symbols-outlined" aria-hidden="true">error</span>
+                    {error}
+                </div>
+            )}
 
-            <main className="flex-grow flex items-center justify-center p-4 relative z-10 pt-32 pb-20">
-                <div className="max-w-xl w-full bg-white rounded-2xl shadow-2xl shadow-black/40 p-12 flex flex-col items-center">
-                    <div className="mb-8">
-                        <div className="w-24 h-24 bg-primary/10 rounded-full flex items-center justify-center">
-                            <span className="material-symbols-outlined text-6xl text-primary">person</span>
-                        </div>
+            <form onSubmit={handleSubmit} className="space-y-5">
+                <div>
+                    <label className="field-label" htmlFor="identifier">Username or Email</label>
+                    <input
+                        className="field"
+                        id="identifier"
+                        placeholder="your.username or name@example.com"
+                        type="text"
+                        autoComplete="username"
+                        autoCapitalize="none"
+                        spellCheck="false"
+                        value={identifier}
+                        onChange={(e) => setIdentifier(e.target.value)}
+                        required
+                    />
+                </div>
+
+                <div>
+                    <div className="flex justify-between items-baseline gap-4">
+                        <label className="field-label" htmlFor="password">Password</label>
+                        <Link className="text-[0.9375rem] font-bold text-electric-blue underline decoration-primary/30 underline-offset-4 hover:decoration-primary" to="/forgot-password">Forgot Password?</Link>
                     </div>
-
-                    <div className="text-center mb-10">
-                        <h1 className="text-3xl font-black mb-2 tracking-tight uppercase text-slate-900">Login to Account</h1>
-                        <p className="text-slate-500 text-lg leading-relaxed">Welcome back! Please enter your details.</p>
-                    </div>
-
-                    {error && (
-                        <div className="w-full mb-6 p-4 bg-red-50 border border-red-100 text-red-600 rounded-xl text-sm font-bold flex items-center gap-2 animate-shake">
-                            <span className="material-symbols-outlined text-xl">error</span>
-                            {error}
-                        </div>
-                    )}
-
-                    <form onSubmit={handleSubmit} className="w-full space-y-6 text-left">
-                        {/* Role Selection */}
-                        <div className="space-y-3">
-                            <label className="text-sm font-bold uppercase text-slate-400 tracking-wider flex items-center gap-2">
-                                <span className="material-symbols-outlined text-primary text-lg">person_pin</span>
-                                Select Role
-                            </label>
-                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-1 sm:p-1 bg-slate-50 sm:bg-slate-50 rounded-xl border border-slate-100 relative z-10">
-                                {['Patient', 'Doctor', 'Admin', 'Pharmacy'].map((role) => (
-                                    <button
-                                        key={role}
-                                        type="button"
-                                        onClick={() => setSelectedRole(role)}
-                                        className={`py-3 sm:py-2 px-2 sm:px-1 text-[11px] font-black rounded-lg transition-all shadow-sm uppercase tracking-tighter ${selectedRole === role ? 'bg-primary text-white scale-105 shadow-lg shadow-primary/20' : 'text-slate-400 bg-white hover:bg-slate-100 border border-slate-100'}`}
-                                    >
-                                        {role}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-
-                        {/* Email Input */}
-                        <div className="space-y-2">
-                            <label className="text-sm font-bold uppercase text-slate-400 tracking-wider flex items-center gap-2" htmlFor="email">
-                                <span className="material-symbols-outlined text-primary text-lg">mail</span>
-                                Email Address
-                            </label>
-                            <input
-                                className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all text-slate-800 placeholder-slate-400"
-                                id="email"
-                                placeholder="name@hospital.com"
-                                type="email"
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                                required
-                            />
-                        </div>
-
-                        {/* Password Input */}
-                        <div className="space-y-2">
-                            <div className="flex justify-between items-center">
-                                <label className="text-sm font-bold uppercase text-slate-400 tracking-wider flex items-center gap-2" htmlFor="password">
-                                    <span className="material-symbols-outlined text-primary text-lg">lock</span>
-                                    Password
-                                </label>
-                                <Link className="text-xs font-bold text-primary hover:underline" to="/forgot-password">Forgot Password?</Link>
-                            </div>
-                            <div className="relative group">
-                                <input
-                                    className="w-full pl-4 pr-12 py-3 bg-slate-50 border border-slate-100 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all text-slate-800 placeholder-slate-400"
-                                    id="password"
-                                    placeholder="••••••••"
-                                    type={showPassword ? 'text' : 'password'}
-                                    value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
-                                    required
-                                />
-                                <button
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-primary"
-                                    type="button"
-                                    onClick={() => setShowPassword(!showPassword)}
-                                >
-                                    <span className="material-symbols-outlined text-xl">
-                                        {showPassword ? 'visibility_off' : 'visibility'}
-                                    </span>
-                                </button>
-                            </div>
-                        </div>
-
-                        {/* Remember Me */}
-                        <div className="flex items-center gap-2">
-                            <input className="rounded border-slate-200 text-primary focus:ring-primary/20" id="remember" type="checkbox" />
-                            <label className="text-sm text-slate-500" htmlFor="remember">Remember me for 30 days</label>
-                        </div>
-
-                        {/* Submit Button */}
+                    <div className="relative">
+                        <input
+                            className="field pr-12"
+                            id="password"
+                            placeholder="••••••••"
+                            type={showPassword ? 'text' : 'password'}
+                            autoComplete="current-password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            required
+                        />
                         <button
-                            className={`w-full bg-primary hover:bg-electric-blue text-white font-bold py-5 px-8 rounded-xl-custom transition-all shadow-xl shadow-primary/20 text-lg uppercase flex items-center justify-center gap-2 ${isLoading ? 'opacity-70 cursor-not-allowed' : ''}`}
-                            type="submit"
-                            disabled={isLoading}
+                            className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 hover:text-electric-blue hover:bg-accent"
+                            type="button"
+                            onClick={() => setShowPassword(!showPassword)}
+                            aria-label={showPassword ? 'Hide password' : 'Show password'}
+                            aria-pressed={showPassword}
                         >
-                            {isLoading ? (
-                                <>
-                                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                                    <span>Signing In...</span>
-                                </>
-                            ) : (
-                                <>
-                                    <span>Sign In</span>
-                                    <span className="material-symbols-outlined text-xl">login</span>
-                                </>
-                            )}
+                            <span className="material-symbols-outlined text-xl" aria-hidden="true">
+                                {showPassword ? 'visibility_off' : 'visibility'}
+                            </span>
                         </button>
-                    </form>
-
-                    <div className="mt-8 flex items-center justify-center gap-2">
-                        <span className="text-slate-400">Don't have an account?</span>
-                        <Link to="/register" className="font-bold text-primary hover:underline">Create an account</Link>
                     </div>
                 </div>
-            </main>
-            <Footer />
-        </div>
+
+                <div>
+                    <div className="flex items-center gap-2.5">
+                        <input
+                            className="w-5 h-5 rounded border-slate-300 text-electric-blue focus:ring-primary/30"
+                            id="remember"
+                            type="checkbox"
+                            checked={rememberMe}
+                            onChange={(e) => setRememberMe(e.target.checked)}
+                            aria-describedby="remember-hint"
+                        />
+                        <label className="text-slate-700" htmlFor="remember">Remember me for 30 days</label>
+                    </div>
+                    <p id="remember-hint" className="mt-1 ml-[1.875rem] text-sm text-slate-500">
+                        {rememberMe
+                            ? 'You’ll stay signed in on this device for 30 days.'
+                            : 'Otherwise you’re signed out after an hour of inactivity or when you close the browser.'}
+                    </p>
+                </div>
+
+                <button className="btn btn-primary btn-lg w-full" type="submit" disabled={isLoading}>
+                    {isLoading ? (
+                        <>
+                            <span className="spinner" aria-hidden="true"></span>
+                            <span>Signing in…</span>
+                        </>
+                    ) : (
+                        <span>Sign in</span>
+                    )}
+                </button>
+            </form>
+
+            <p className="mt-8 pt-6 border-t border-slate-200 text-slate-600">
+                Don&apos;t have an account?{' '}
+                <Link to="/register" className="font-bold text-electric-blue underline decoration-primary/30 underline-offset-4 hover:decoration-primary">Create an account</Link>
+            </p>
+        </AuthShell>
     );
 }

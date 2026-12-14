@@ -1,132 +1,165 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
+import PageHero from '../../components/PageHero';
+
+const SUPPORT_EMAIL = 'support@suvadhari.lk';
+const SUPPORT_PHONE_DISPLAY = '+94 72 210 5684';
+const SUPPORT_PHONE_TEL = '+94722105684';
+
+const inputClass = 'field';
+
+const CONTACT_CARDS = [
+    { icon: 'mail', title: 'Email', sub: 'Drop us a line anytime', value: SUPPORT_EMAIL, href: `mailto:${SUPPORT_EMAIL}` },
+    { icon: 'call', title: 'Phone', sub: 'Mon–Fri, 8am to 5pm', value: SUPPORT_PHONE_DISPLAY, href: `tel:${SUPPORT_PHONE_TEL}` },
+    { icon: 'location_on', title: 'Location', sub: 'Our main headquarters', value: 'Sri Lanka' },
+];
 
 export default function ContactUs() {
+    const [form, setForm] = useState({ firstName: '', lastName: '', email: '', phone: '', message: '' });
+    const [submitted, setSubmitted] = useState(false);
+
+    const update = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
+
+    // There is no contact API yet, so hand the message to the user's email app,
+    // pre-filled, instead of pretending it was sent.
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        const name = `${form.firstName} ${form.lastName}`.trim();
+        const subject = `Website enquiry from ${name}`;
+        const body = [
+            form.message,
+            '',
+            '---',
+            `Name: ${name}`,
+            `Email: ${form.email}`,
+            form.phone ? `Phone: ${form.phone}` : null,
+        ].filter((line) => line !== null).join('\n');
+        window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        setSubmitted(true);
+    };
+
     return (
-        <div className="bg-slate-50 text-slate-900 font-display">
+        <div className="min-h-screen flex flex-col">
             <Navbar />
-            <main className="min-h-screen">
-                {/* Hero Section */}
-                <section className="relative bg-slate-900 overflow-hidden py-24 lg:py-32" data-purpose="contact-hero">
-                    {/* Medical pattern overlay */}
-                    <div className="absolute inset-0 opacity-10 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, #0ea5e9 1px, transparent 0)', backgroundSize: '40px 40px' }}></div>
-                    <div className="absolute -top-24 -right-24 w-96 h-96 bg-primary/20 rounded-full blur-[100px]"></div>
-                    <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-blue-400/20 rounded-full blur-[100px]"></div>
-                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-                        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 text-primary text-sm font-bold mb-6 backdrop-blur-sm border border-white/10">
-                            <span className="material-symbols-outlined text-sm">support_agent</span>
-                            CONTACT US
-                        </div>
-                        <h1 className="text-5xl md:text-7xl font-black text-white leading-tight tracking-tight mb-8">
-                            WE'RE HERE TO <span className="text-primary">HELP</span>
-                        </h1>
-                        <p className="max-w-2xl mx-auto text-slate-300 text-lg md:text-xl leading-relaxed">
-                            Reach Out to Us for Inquiries, Support, or Collaboration Opportunities.
-                        </p>
-                        <div className="mt-12 flex flex-wrap justify-center gap-4">
-                            <a className="flex items-center gap-2 px-8 py-4 bg-primary text-white font-bold rounded-2xl hover:translate-y-[-2px] transition-all shadow-xl shadow-primary/30" href="#message-form">
-                                Get In Touch
-                                <span className="material-symbols-outlined">arrow_downward</span>
-                            </a>
-                        </div>
+            <main id="main-content" className="flex-1">
+                <PageHero
+                    icon="support_agent"
+                    label="Contact us"
+                    title={<>We&apos;re here to <span className="text-blue-200/90">help</span></>}
+                    intro="Reach out for questions, support, or collaboration opportunities. We usually reply within one working day."
+                />
+
+                {/* Contact details — three columns divided by rules */}
+                <section className="pt-20 md:pt-28 pb-12 md:pb-16" aria-label="Contact details">
+                    <div className="page-wrap">
+                        <dl className="grid md:grid-cols-3 gap-4" data-stagger="up" data-stagger-step="120">
+                            {CONTACT_CARDS.map((card, i) => (
+                                <div key={card.title} className="group hover-lift rounded-3xl border border-slate-200 bg-white p-6 sm:p-7 flex gap-4">
+                                    <span className="icon-tile">
+                                        <span className="material-symbols-outlined" aria-hidden="true">{card.icon}</span>
+                                    </span>
+                                    <div className="min-w-0">
+                                        <dt className="font-display text-xl font-medium text-ink leading-tight">{card.title}</dt>
+                                        <dd className="text-slate-600 text-[0.9375rem] mb-1">{card.sub}</dd>
+                                        <dd>
+                                            {card.href ? (
+                                                <a className="font-bold text-electric-blue underline decoration-primary/30 underline-offset-4 hover:decoration-primary break-all" href={card.href}>{card.value}</a>
+                                            ) : (
+                                                <span className="font-bold text-ink">{card.value}</span>
+                                            )}
+                                        </dd>
+                                    </div>
+                                </div>
+                            ))}
+                        </dl>
                     </div>
                 </section>
 
-                {/* Contact Cards Section */}
-                <section className="max-w-6xl mx-auto px-4 py-12 -mt-16 relative z-20">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        {/* Email Card */}
-                        <div className="bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-xl shadow-slate-200/50 dark:shadow-none border border-slate-100 dark:border-slate-700 flex flex-col items-center text-center">
-                            <div className="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center mb-4">
-                                <span className="material-symbols-outlined text-3xl text-primary">mail</span>
-                            </div>
-                            <h3 className="text-xl font-bold mb-2 text-white">Email</h3>
-                            <p className="text-slate-500 dark:text-slate-400 mb-4">Drop us a line anytime</p>
-                            <a className="text-primary font-bold hover:underline" href="mailto:support@suvadhari.lk">support@suvadhari.lk</a>
-                        </div>
-                        {/* Phone Card */}
-                        <div className="bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-xl shadow-slate-200/50 dark:shadow-none border border-slate-100 dark:border-slate-700 flex flex-col items-center text-center">
-                            <div className="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center mb-4">
-                                <span className="material-symbols-outlined text-3xl text-primary">call</span>
-                            </div>
-                            <h3 className="text-xl font-bold mb-2 text-white">Phone</h3>
-                            <p className="text-slate-500 dark:text-slate-400 mb-4">Mon-Fri from 8am to 5pm</p>
-                            <a className="text-primary font-bold hover:underline" href="tel:+94722105684">+94 72 210 5684</a>
-                        </div>
-                        {/* Location Card */}
-                        <div className="bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-xl shadow-slate-200/50 dark:shadow-none border border-slate-100 dark:border-slate-700 flex flex-col items-center text-center">
-                            <div className="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center mb-4">
-                                <span className="material-symbols-outlined text-3xl text-primary">location_on</span>
-                            </div>
-                            <h3 className="text-xl font-bold mb-2 text-white">Location</h3>
-                            <p className="text-slate-500 dark:text-slate-400 mb-4">Visit our main headquarters</p>
-                            <span className="text-slate-900 dark:text-white font-bold" data-location="Sri Lanka">Sri Lanka</span>
-                        </div>
-                    </div>
-                </section>
+                {/* Message form & support */}
+                <section className="pb-20 md:pb-28" id="message-form">
+                    <div className="page-wrap grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] gap-12 lg:gap-16 items-start">
+                        <div data-reveal="left">
+                            <div className="panel !rounded-[2rem] p-6 sm:p-10">
+                                <div className="section-tab"><span>Message</span></div>
+                                <h2 className="font-light text-3xl md:text-[2.6rem] tracking-[-0.04em] text-ink mb-3">Send us a message</h2>
+                                <p className="text-slate-600 mb-8 max-w-md">
+                                    Have a specific question or want to partner with us? Fill out the form and our team will get back to you within 24 hours.
+                                </p>
 
-                {/* Message Form & Info */}
-                <section className="max-w-6xl mx-auto px-4 py-16 grid grid-cols-1 lg:grid-cols-2 gap-16 bg-slate-50/50" id="message-form">
-                    <div>
-                        <h2 className="text-3xl font-black mb-4 text-slate-900">Send us a Message</h2>
-                        <p className="text-slate-600 mb-8 max-w-md">
-                            Have a specific question or want to partner with us? Fill out the form below and our team will get back to you within 24 hours.
-                        </p>
-                        <form className="space-y-4">
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="flex flex-col gap-2">
-                                    <label className="text-sm font-bold text-slate-700">First Name</label>
-                                    <input className="px-4 py-3 rounded-xl border border-blue-100 bg-blue-50/50 text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="John" type="text" />
-                                </div>
-                                <div className="flex flex-col gap-2">
-                                    <label className="text-sm font-bold text-slate-700">Last Name</label>
-                                    <input className="px-4 py-3 rounded-xl border border-blue-100 bg-blue-50/50 text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="Doe" type="text" />
-                                </div>
+                                {submitted && (
+                                    <div className="notice notice-success mb-6" role="status">
+                                        <span className="material-symbols-outlined" aria-hidden="true">mark_email_read</span>
+                                        <p>
+                                            Your email app should now be open with your message ready to send. If nothing opened, email us directly at{' '}
+                                            <a className="font-bold underline" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
+                                        </p>
+                                    </div>
+                                )}
+
+                                <form className="space-y-5" onSubmit={handleSubmit}>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                        <div>
+                                            <label htmlFor="contact-first-name" className="field-label">First name</label>
+                                            <input id="contact-first-name" autoComplete="given-name" className={inputClass} placeholder="John" type="text" value={form.firstName} onChange={update('firstName')} required />
+                                        </div>
+                                        <div>
+                                            <label htmlFor="contact-last-name" className="field-label">Last name</label>
+                                            <input id="contact-last-name" autoComplete="family-name" className={inputClass} placeholder="Doe" type="text" value={form.lastName} onChange={update('lastName')} />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label htmlFor="contact-email" className="field-label">Email address</label>
+                                        <input id="contact-email" autoComplete="email" className={inputClass} placeholder="john@example.com" type="email" value={form.email} onChange={update('email')} required />
+                                    </div>
+                                    <div>
+                                        <label htmlFor="contact-phone" className="field-label">
+                                            Phone number <span className="font-normal text-slate-500">(optional)</span>
+                                        </label>
+                                        <input id="contact-phone" autoComplete="tel" className={inputClass} placeholder="+94 7X XXX XXXX" type="tel" value={form.phone} onChange={update('phone')} />
+                                    </div>
+                                    <div>
+                                        <label htmlFor="contact-message" className="field-label">Message</label>
+                                        <textarea id="contact-message" className={`${inputClass} resize-y min-h-36`} placeholder="How can we help you?" rows="5" value={form.message} onChange={update('message')} required></textarea>
+                                    </div>
+                                    <button className="btn btn-primary btn-lg w-full" type="submit">Send Message</button>
+                                    <p className="field-hint text-center">Please don&apos;t include sensitive medical details in this form.</p>
+                                </form>
                             </div>
-                            <div className="flex flex-col gap-2">
-                                <label className="text-sm font-bold text-slate-700">Email Address</label>
-                                <input className="px-4 py-3 rounded-xl border border-blue-100 bg-blue-50/50 text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="john@example.com" type="email" />
+                        </div>
+
+                        <div className="space-y-4" data-stagger="right" data-stagger-step="150">
+                            <div className="relative isolate overflow-hidden rounded-[2rem] bg-navy text-white p-6 sm:p-8">
+                                <div className="absolute inset-0 -z-10 grid-lines" aria-hidden="true"></div>
+                                <h2 className="text-2xl md:text-3xl mb-3 flex items-center gap-3">
+                                    <span className="material-symbols-outlined text-sky" aria-hidden="true">support_agent</span>
+                                    Support &amp; Assistance
+                                </h2>
+                                <p className="mb-6 text-white/75 leading-relaxed">
+                                    Having trouble with the SUVADHARI platform? Our technical support team can help with account access, medical records synchronization, or any app-related issues.
+                                </p>
+                                <ul className="space-y-2.5 mb-8">
+                                    {['24/7 server monitoring', 'Secure data encryption support', 'Patient portal troubleshooting'].map((item) => (
+                                        <li key={item} className="flex items-center gap-3">
+                                            <span className="material-symbols-outlined text-xl text-sky" aria-hidden="true">check_circle</span>
+                                            {item}
+                                        </li>
+                                    ))}
+                                </ul>
+                                <a href={`tel:${SUPPORT_PHONE_TEL}`} className="btn btn-primary">
+                                    <span className="material-symbols-outlined" aria-hidden="true">call</span>
+                                    Call support: {SUPPORT_PHONE_DISPLAY}
+                                </a>
                             </div>
-                            <div className="flex flex-col gap-2">
-                                <label className="text-sm font-bold text-slate-700">Phone Number</label>
-                                <input className="px-4 py-3 rounded-xl border border-blue-100 bg-blue-50/50 text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="+94 7X XXX XXXX" type="tel" />
+                            <div className="rounded-[2rem] bg-danger-soft border border-danger/20 p-6 sm:p-8">
+                                <h2 className="text-2xl mb-2 flex items-center gap-2 text-danger">
+                                    <span className="material-symbols-outlined" aria-hidden="true">emergency</span>
+                                    Medical emergency?
+                                </h2>
+                                <p className="text-ink/80 leading-relaxed">
+                                    This form is not monitored for emergencies. Call <a href="tel:1990" className="font-bold text-danger underline">1990</a> (Suwa Seriya ambulance) or go to your nearest hospital.
+                                </p>
                             </div>
-                            <div className="flex flex-col gap-2">
-                                <label className="text-sm font-bold text-slate-700">Message</label>
-                                <textarea className="px-4 py-3 rounded-xl border border-blue-100 bg-blue-50/50 text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all" placeholder="How can we help you?" rows="4"></textarea>
-                            </div>
-                            <button className="w-full bg-primary text-white font-bold py-4 rounded-xl-custom hover:bg-electric-blue shadow-lg shadow-blue-500/20 transition-all" type="submit">
-                                Send Message
-                            </button>
-                        </form>
-                    </div>
-                    <div className="space-y-8">
-                        <div className="p-8 rounded-2xl border border-slate-800 bg-slate-900 text-slate-300">
-                            <h3 className="text-2xl font-bold mb-4 flex items-center gap-3 text-white">
-                                <span className="material-symbols-outlined text-primary">support_agent</span>
-                                Support &amp; Assistance
-                            </h3>
-                            <p className="mb-6 leading-relaxed text-slate-400">
-                                Encountering technical issues with the SUVADHARI platform? Our specialized technical support team is available to assist you with account access, medical records synchronization, or any app-related glitches.
-                            </p>
-                            <div className="space-y-3">
-                                <div className="flex items-center gap-3">
-                                    <span className="material-symbols-outlined text-xl text-primary">check_circle</span>
-                                    <span className="text-slate-300">24/7 Server monitoring</span>
-                                </div>
-                                <div className="flex items-center gap-3">
-                                    <span className="material-symbols-outlined text-xl text-primary">check_circle</span>
-                                    <span className="text-slate-300">Secure data encryption support</span>
-                                </div>
-                                <div className="flex items-center gap-3">
-                                    <span className="material-symbols-outlined text-xl text-primary">check_circle</span>
-                                    <span className="text-slate-300">Patient portal troubleshooting</span>
-                                </div>
-                            </div>
-                            <button className="mt-8 text-primary font-black flex items-center gap-2 hover:gap-3 transition-all">
-                                Go to Support Center <span className="material-symbols-outlined text-primary">arrow_forward</span>
-                            </button>
                         </div>
                     </div>
                 </section>

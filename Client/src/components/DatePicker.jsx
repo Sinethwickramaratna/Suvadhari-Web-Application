@@ -68,34 +68,38 @@ export default function DatePicker({ value, onChange, label }) {
 
     return (
         <div ref={containerRef} className="space-y-1 relative">
-            {label && <label className="text-xs font-bold uppercase text-slate-400 mb-1 block">{label}</label>}
+            {label && <span className="field-label">{label}</span>}
 
             <button
                 type="button"
                 onClick={() => setIsOpen(!isOpen)}
-                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all text-slate-800 hover:border-slate-300 flex items-center justify-between"
+                aria-haspopup="dialog"
+                aria-expanded={isOpen}
+                aria-label={label ? `${label}: ${displayDate}` : undefined}
+                className="field flex items-center justify-between text-left"
             >
-                <span>{displayDate}</span>
-                <span className="material-symbols-outlined text-slate-400">calendar_month</span>
+                <span className={value ? 'text-ink' : 'text-slate-400'}>{displayDate}</span>
+                <span className="material-symbols-outlined text-slate-500" aria-hidden="true">calendar_month</span>
             </button>
 
             {isOpen && (
-                <div className="absolute top-full left-0 mt-2 bg-white rounded-xl shadow-2xl shadow-black/20 p-4 z-50 w-80 border border-slate-100">
+                <div className="absolute top-full left-0 mt-2 bg-white rounded-xl shadow-[var(--shadow-lift)] p-4 z-50 w-80 max-w-[calc(100vw-2.5rem)] border border-slate-200 animate-fade-in-down">
                     {/* Header */}
                     <div className="flex items-center justify-between mb-4">
                         <button
                             type="button"
                             onClick={handlePrevMonth}
+                            aria-label="Previous month"
                             className={`p-2 hover:bg-slate-100 rounded-lg transition-colors ${view !== 'days' ? 'invisible' : ''}`}
                         >
-                            <span className="material-symbols-outlined">chevron_left</span>
+                            <span className="material-symbols-outlined" aria-hidden="true">chevron_left</span>
                         </button>
 
                         <div className="flex gap-1">
                             <button
                                 type="button"
                                 onClick={() => setView(view === 'months' ? 'days' : 'months')}
-                                className="font-bold text-slate-800 hover:text-primary transition-colors px-1 rounded hover:bg-slate-50"
+                                className="font-bold text-slate-800 hover:text-electric-blue transition-colors px-1 rounded hover:bg-slate-50"
                             >
                                 {currentMonth.toLocaleDateString('en-US', { month: 'long' })}
                             </button>
@@ -125,7 +129,7 @@ export default function DatePicker({ value, onChange, label }) {
                                 <button
                                     type="button"
                                     onClick={() => setView(view === 'years' ? 'days' : 'years')}
-                                    className="font-bold text-slate-800 hover:text-primary transition-colors px-1 rounded hover:bg-slate-50"
+                                    className="font-bold text-slate-800 hover:text-electric-blue transition-colors px-1 rounded hover:bg-slate-50"
                                 >
                                     {currentMonth.getFullYear()}
                                 </button>
@@ -135,9 +139,10 @@ export default function DatePicker({ value, onChange, label }) {
                         <button
                             type="button"
                             onClick={handleNextMonth}
+                            aria-label="Next month"
                             className={`p-2 hover:bg-slate-100 rounded-lg transition-colors ${view !== 'days' ? 'invisible' : ''}`}
                         >
-                            <span className="material-symbols-outlined">chevron_right</span>
+                            <span className="material-symbols-outlined" aria-hidden="true">chevron_right</span>
                         </button>
                     </div>
 
@@ -145,8 +150,8 @@ export default function DatePicker({ value, onChange, label }) {
                     {view === 'days' && (
                         <>
                             <div className="grid grid-cols-7 gap-1 mb-2">
-                                {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(day => (
-                                    <div key={day} className="text-center text-[10px] font-black uppercase text-slate-400 py-1">
+                                {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((day, i) => (
+                                    <div key={i} className="text-center text-xs font-bold text-slate-500 py-1">
                                         {day}
                                     </div>
                                 ))}
@@ -160,7 +165,7 @@ export default function DatePicker({ value, onChange, label }) {
                                         disabled={!day}
                                         className={`aspect-square rounded-lg font-semibold transition-all text-xs
                                             ${!day ? 'invisible' : ''}
-                                            ${value && new Date(value).getDate() === day && new Date(value).getMonth() === currentMonth.getMonth() && new Date(value).getFullYear() === currentMonth.getFullYear() ? 'bg-primary text-white shadow-lg' : 'hover:bg-blue-50 text-slate-700'}`}
+                                            ${value && new Date(value).getDate() === day && new Date(value).getMonth() === currentMonth.getMonth() && new Date(value).getFullYear() === currentMonth.getFullYear() ? 'bg-electric-blue text-white' : 'hover:bg-accent text-slate-700'}`}
                                     >
                                         {day}
                                     </button>
@@ -177,7 +182,7 @@ export default function DatePicker({ value, onChange, label }) {
                                     type="button"
                                     onClick={() => handleMonthSelect(index)}
                                     className={`py-3 text-xs font-bold rounded-lg transition-all
-                                        ${currentMonth.getMonth() === index ? 'bg-primary text-white' : 'hover:bg-slate-100 text-slate-600'}`}
+                                        ${currentMonth.getMonth() === index ? 'bg-electric-blue text-white' : 'hover:bg-slate-100 text-slate-600'}`}
                                 >
                                     {month.slice(0, 3)}
                                 </button>
@@ -193,7 +198,7 @@ export default function DatePicker({ value, onChange, label }) {
                                     type="button"
                                     onClick={() => handleYearSelect(year)}
                                     className={`py-2 text-xs font-bold rounded-lg transition-all
-                                        ${currentMonth.getFullYear() === year ? 'bg-primary text-white' : 'hover:bg-slate-100 text-slate-600'}`}
+                                        ${currentMonth.getFullYear() === year ? 'bg-electric-blue text-white' : 'hover:bg-slate-100 text-slate-600'}`}
                                 >
                                     {year}
                                 </button>
@@ -209,7 +214,7 @@ export default function DatePicker({ value, onChange, label }) {
                                 setCurrentMonth(today);
                                 setView('days');
                             }}
-                            className="flex-1 text-[10px] font-black uppercase tracking-wider text-slate-400 hover:text-primary transition-colors"
+                            className="flex-1 text-sm font-bold text-electric-blue hover:underline underline-offset-4"
                         >
                             Reset to Today
                         </button>
