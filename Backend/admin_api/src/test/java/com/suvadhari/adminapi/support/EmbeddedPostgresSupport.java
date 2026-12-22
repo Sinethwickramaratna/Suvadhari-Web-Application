@@ -1,4 +1,4 @@
-package com.suvadhari.backend.support;
+package com.suvadhari.adminapi.support;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;

@@ -1,6 +1,6 @@
-package com.suvadhari.backend.repository;
+package com.suvadhari.adminapi.repository;
 
-import com.suvadhari.backend.entity.postgresql.Province;
+import com.suvadhari.adminapi.entity.postgresql.Province;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

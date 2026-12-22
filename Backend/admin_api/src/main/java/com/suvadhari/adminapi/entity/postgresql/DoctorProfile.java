@@ -1,8 +1,8 @@
-package com.suvadhari.backend.entity.postgresql;
+package com.suvadhari.adminapi.entity.postgresql;
 
 import java.util.UUID;
 
-import com.suvadhari.backend.model.DoctorVerificationStatus;
+import com.suvadhari.adminapi.model.DoctorVerificationStatus;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

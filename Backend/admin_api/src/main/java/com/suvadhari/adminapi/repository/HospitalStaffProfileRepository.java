@@ -1,9 +1,9 @@
-package com.suvadhari.backend.repository;
+package com.suvadhari.adminapi.repository;
 
 import java.util.List;
 import java.util.UUID;
 
-import com.suvadhari.backend.entity.postgresql.HospitalStaffProfile;
+import com.suvadhari.adminapi.entity.postgresql.HospitalStaffProfile;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

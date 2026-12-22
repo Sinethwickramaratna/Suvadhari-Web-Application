@@ -1,4 +1,4 @@
-package com.suvadhari.backend.service;
+package com.suvadhari.adminapi.service;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -6,18 +6,18 @@ import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
-import com.suvadhari.backend.common.audit.AuditContext;
-import com.suvadhari.backend.common.error.ApiException;
-import com.suvadhari.backend.common.util.Hashing;
-import com.suvadhari.backend.common.util.RandomIds;
-import com.suvadhari.backend.config.AppProperties;
-import com.suvadhari.backend.entity.postgresql.User;
-import com.suvadhari.backend.entity.postgresql.UserAuth;
-import com.suvadhari.backend.model.Account;
-import com.suvadhari.backend.model.Session;
-import com.suvadhari.backend.repository.UserAuthRepository;
-import com.suvadhari.backend.repository.UserRepository;
-import com.suvadhari.backend.user.AccountRules;
+import com.suvadhari.adminapi.common.audit.AuditContext;
+import com.suvadhari.adminapi.common.error.ApiException;
+import com.suvadhari.adminapi.common.util.Hashing;
+import com.suvadhari.adminapi.common.util.RandomIds;
+import com.suvadhari.adminapi.config.AppProperties;
+import com.suvadhari.adminapi.entity.postgresql.User;
+import com.suvadhari.adminapi.entity.postgresql.UserAuth;
+import com.suvadhari.adminapi.model.Account;
+import com.suvadhari.adminapi.model.Session;
+import com.suvadhari.adminapi.repository.UserAuthRepository;
+import com.suvadhari.adminapi.repository.UserRepository;
+import com.suvadhari.adminapi.user.AccountRules;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

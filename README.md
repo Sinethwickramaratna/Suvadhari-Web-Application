@@ -39,19 +39,13 @@ A comprehensive full-stack healthcare web application built with modern web tech
 - **Tailwind CSS** 4.2.1 - Utility-first CSS framework
 - **ESLint** - Code quality and style enforcement
 
-### Backend
-- **Node.js** - JavaScript runtime
-- **Express.js** 5.2.1 - Web framework
-- **MongoDB** - NoSQL database
-- **Mongoose** 9.2.3 - MongoDB object modeling
-- **Bcrypt** 6.0.0 - Password hashing
-- **Nodemailer** 8.0.1 - Email transmission
-- **Express Rate Limit** 8.3.0 - API rate limiting
-- **CORS** - Cross-origin resource sharing
-- **Dotenv** - Environment variable management
+### Backend (microservices, see [Backend/README.md](Backend/README.md))
+- **admin_api** - Spring Boot 4.2 / Java 17: users, registration, login, JWT access + refresh tokens
+- **PostgreSQL** (Flyway migrations) - users, credentials, roles, profiles, hospitals, reference data
+- **MongoDB** - patient observations, pharmacy profiles, family networks
+- **Spring Security** (OAuth2 resource server, HS256 JWT), **Spring Mail**, BCrypt, AES-256-GCM for national IDs
 
 ### DevTools
-- **Nodemon** - Auto-restart server during development
 - **Tailwind CSS Forms Plugin** - Enhanced form styling
 - **PostCSS** - CSS transformations
 
@@ -86,36 +80,14 @@ A comprehensive full-stack healthcare web application built with modern web tech
 │   ├── vite.config.js
 │   └── Dockerfile
 │
-├── Server/                          # Express backend application
-│   ├── config/
-│   │   └── db.js                   # MongoDB configuration
-│   ├── controllers/                # Business logic handlers
-│   │   ├── userControllers.js
-│   │   ├── patientController.js
-│   │   ├── doctorController.js
-│   │   ├── pharmacyController.js
-│   │   └── adminController.js
-│   ├── models/                     # MongoDB schemas
-│   │   ├── userModel.js
-│   │   ├── patientModel.js
-│   │   ├── doctorModel.js
-│   │   ├── pharmacyModel.js
-│   │   ├── adminModel.js
-│   │   ├── PendingRegistration.js
-│   │   └── VerificationCode.js
-│   ├── routes/                     # API endpoints
-│   │   ├── authRoutes.js
-│   │   ├── userRoutes.js
-│   │   ├── patientRoutes.js
-│   │   ├── doctorRoutes.js
-│   │   ├── pharmacyRoutes.js
-│   │   └── adminRoutes.js
-│   ├── utils/
-│   │   └── sendEmail.js            # Email utility
-│   ├── server.js                   # Express app entry point
-│   ├── package.json
-│   ├── .env                        # Environment variables
-│   └── Dockerfile
+├── Backend/                         # Microservices, one folder per service
+│   ├── README.md                   # Service list and how to add a service
+│   └── admin_api/                  # Spring Boot: users, registration, login, tokens
+│       ├── src/main/java/com/suvadhari/adminapi/
+│       ├── src/main/resources/     # application.yml, Flyway migrations, seed data, mail templates
+│       ├── pom.xml
+│       ├── .env.example            # Copy to .env
+│       └── Dockerfile
 │
 ├── docker-compose.yml              # Docker Compose configuration
 └── README.md                        # This file
@@ -125,9 +97,9 @@ A comprehensive full-stack healthcare web application built with modern web tech
 
 Before running the application, ensure you have:
 
-- **Node.js** (v14 or higher)
-- **npm** or **yarn** package manager
-- **MongoDB** (local or cloud-based like MongoDB Atlas)
+- **Java 17** and **Maven** (or the bundled `mvnw`) for the backend services
+- **Node.js** and **npm** for the frontend
+- **PostgreSQL** and **MongoDB** (local or cloud)
 - **Docker** and **Docker Compose** (for containerized deployment)
 
 ## Installation
@@ -142,46 +114,26 @@ cd "Suvadhari Web Application/Web"
 ### 2. Install Dependencies
 
 #### Backend
-```bash
-cd Server
-npm install
-```
+Maven downloads the dependencies on the first build of each service.
 
 #### Frontend
 ```bash
-cd ../Client
+cd Client
 npm install
 ```
 
 ### 3. Environment Configuration
 
 #### Backend Configuration
-Create a `.env` file in the `Server/` directory:
-
-```env
-BACKEND_PORT=5000
-MONGODB_URI=mongodb://localhost:27017/suvadhari
-NODE_ENV=development
-
-# Email Configuration (for password reset and verification)
-EMAIL_HOST=your-email-host
-EMAIL_PORT=587
-EMAIL_USER=your-email@example.com
-EMAIL_PASSWORD=your-email-password
-
-# Database Configuration
-DB_CONNECTION=mongodb
-
-# JWT Secrets (if using JWT authentication)
-JWT_SECRET=your-jwt-secret
-JWT_EXPIRY=7d
-```
+Each service has its own `.env`. For admin_api, copy `Backend/admin_api/.env.example` to
+`Backend/admin_api/.env` and fill it in (PostgreSQL, MongoDB, `JWT_SECRET`, e-mail,
+`NATIONAL_ID_ENCRYPTION_KEY`). See [Backend/admin_api/README.md](Backend/admin_api/README.md).
 
 #### Frontend Configuration
 Create a `.env` file in the `Client/` directory:
 
 ```env
-VITE_API_URL=http://localhost:5000/api
+VITE_API_BASE_URL=http://localhost:5000/api
 ```
 
 ## Running the Application
@@ -194,71 +146,39 @@ docker-compose up --build
 ```
 
 This will start:
-- Frontend: http://localhost:3000
-- Backend API: http://localhost:5000
+- Frontend: http://localhost:3001
+- admin_api: http://localhost:5000
 
 ### Option 2: Local Development
 
-#### Terminal 1 - Backend
+#### Terminal 1 - admin_api
 ```bash
-cd Server
-npm run dev
+cd Backend/admin_api
+mvn spring-boot:run
 ```
-Server runs on: http://localhost:5000
+admin_api runs on: http://localhost:5000
 
 #### Terminal 2 - Frontend
 ```bash
 cd Client
 npm run dev
 ```
-Frontend runs on: http://localhost:3000
+Frontend runs on: http://localhost:4000
 
 ## API Endpoints
 
-### Authentication Routes (`/api/auth`)
-- `POST /register` - Register new user
-- `POST /login` - User login
-- `POST /verify-email` - Verify email address
-- `POST /forgot-password` - Request password reset
-- `POST /reset-password` - Reset password with token
-
-### User Routes (`/api/user`)
-- `GET /profile` - Get user profile
-- `PUT /profile` - Update user profile
-- `GET /users` - Get all users (admin only)
-
-### Patient Routes (`/api/patient`)
-- `POST /register` - Register as patient
-- `GET /profile` - Get patient profile
-- `PUT /profile` - Update patient profile
-- `GET /appointments` - Get patient appointments
-
-### Doctor Routes (`/api/doctor`)
-- `POST /register` - Register as doctor
-- `GET /profile` - Get doctor profile
-- `PUT /profile` - Update doctor profile
-- `GET /appointments` - Get doctor appointments
-
-### Pharmacy Routes (`/api/pharmacy`)
-- `POST /register` - Register as pharmacy
-- `GET /profile` - Get pharmacy profile
-- `PUT /profile` - Update pharmacy profile
-
-### Admin Routes (`/api/admin`)
-- `GET /dashboard` - Get admin dashboard data
-- `GET /users` - Manage users
-- `GET /doctors` - Manage doctors
-- `GET /pharmacies` - Manage pharmacies
-
-**Note:** All authentication routes are rate-limited to 5 requests per minute per IP address.
+All endpoints are currently served by **admin_api** (`http://localhost:5000/api`).
+The full, current list is in [Backend/admin_api/README.md](Backend/admin_api/README.md#endpoints):
+`/api/auth/**` (register, verify, login, refresh, logout, password reset, me), `/api/users`,
+`/api/reference-data`, `/api/hospital/**` and `/api/patient/**`.
 
 ## Development Guide
 
 ### Running Tests
 ```bash
-# Backend tests
-cd Server
-npm test
+# Backend tests (admin_api; uses an embedded PostgreSQL, no Docker or MongoDB needed)
+cd Backend/admin_api
+mvn test
 
 # Frontend tests
 cd ../Client
@@ -276,8 +196,9 @@ Output files are in `Client/dist/`
 
 #### Backend Production
 ```bash
-cd Server
-NODE_ENV=production npm start
+cd Backend/admin_api
+mvn package
+java -jar target/admin-api.jar
 ```
 
 ### Code Quality
@@ -299,7 +220,7 @@ npm run lint
 
 ### Email Verification
 - Automated verification code generation
-- Email transmission via Nodemailer
+- Email transmission via Spring Mail (SMTP)
 - Expiring verification codes
 - Resend verification option
 
@@ -322,18 +243,16 @@ npm run lint
 
 ### Port Already in Use
 If ports 3000 or 5000 are already in use:
-- Change `BACKEND_PORT` in `Server/.env`
+- Change `ADMIN_API_PORT` in `Backend/admin_api/.env`
 - Change Vite port in `Client/vite.config.js`
 
 ### Database Connection Error
-- Ensure MongoDB is running
-- Verify `MONGODB_URI` in `Server/.env` is correct
-- Check network connectivity to MongoDB
+- Ensure PostgreSQL and MongoDB are running and the `suvadhari` database exists
+- Verify the `POSTGRES_*` and `MONGO_URI` values in `Backend/admin_api/.env`
 
 ### Email Not Sending
-- Verify email credentials in `Server/.env`
+- Verify `EMAIL` / `EMAIL_PASSWORD` in `Backend/admin_api/.env` (Gmail needs an App Password)
 - Check email service provider security settings
-- Ensure "Less secure app access" is enabled (if using Gmail)
 
 ### Docker Build Fails
 ```bash

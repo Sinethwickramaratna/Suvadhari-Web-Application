@@ -1,22 +1,22 @@
-package com.suvadhari.backend.controller;
+package com.suvadhari.adminapi.controller;
 
 import java.util.List;
 import java.util.UUID;
 
-import com.suvadhari.backend.common.error.ApiException;
-import com.suvadhari.backend.dto.request.AddFamilyMemberRequest;
-import com.suvadhari.backend.dto.request.AddMeasurementRequest;
-import com.suvadhari.backend.dto.request.BloodTypeRequest;
-import com.suvadhari.backend.dto.request.MedicalEntryRequest;
-import com.suvadhari.backend.dto.request.RemoveFamilyMemberRequest;
-import com.suvadhari.backend.dto.response.DashboardResponse;
-import com.suvadhari.backend.dto.response.FamilyMemberView;
-import com.suvadhari.backend.dto.response.MessageResponse;
-import com.suvadhari.backend.dto.response.ObservationsResponse;
-import com.suvadhari.backend.dto.response.PatientSearchResult;
-import com.suvadhari.backend.security.CurrentUser;
-import com.suvadhari.backend.service.AccountService;
-import com.suvadhari.backend.service.PatientService;
+import com.suvadhari.adminapi.common.error.ApiException;
+import com.suvadhari.adminapi.dto.request.AddFamilyMemberRequest;
+import com.suvadhari.adminapi.dto.request.AddMeasurementRequest;
+import com.suvadhari.adminapi.dto.request.BloodTypeRequest;
+import com.suvadhari.adminapi.dto.request.MedicalEntryRequest;
+import com.suvadhari.adminapi.dto.request.RemoveFamilyMemberRequest;
+import com.suvadhari.adminapi.dto.response.DashboardResponse;
+import com.suvadhari.adminapi.dto.response.FamilyMemberView;
+import com.suvadhari.adminapi.dto.response.MessageResponse;
+import com.suvadhari.adminapi.dto.response.ObservationsResponse;
+import com.suvadhari.adminapi.dto.response.PatientSearchResult;
+import com.suvadhari.adminapi.security.CurrentUser;
+import com.suvadhari.adminapi.service.AccountService;
+import com.suvadhari.adminapi.service.PatientService;
 
 import jakarta.validation.Valid;
 

@@ -1,4 +1,4 @@
-package com.suvadhari.backend.model;
+package com.suvadhari.adminapi.model;
 
 import java.util.List;
 import java.util.Locale;

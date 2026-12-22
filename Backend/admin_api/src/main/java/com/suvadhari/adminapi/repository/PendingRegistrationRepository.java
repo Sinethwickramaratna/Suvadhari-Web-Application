@@ -1,6 +1,6 @@
-package com.suvadhari.backend.repository;
+package com.suvadhari.adminapi.repository;
 
-import com.suvadhari.backend.entity.postgresql.PendingRegistration;
+import com.suvadhari.adminapi.entity.postgresql.PendingRegistration;
 
 import java.time.Instant;
 import java.util.Optional;

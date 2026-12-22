@@ -1,4 +1,4 @@
-package com.suvadhari.backend.model;
+package com.suvadhari.adminapi.model;
 
 public enum VerificationPurpose {
     REGISTRATION,

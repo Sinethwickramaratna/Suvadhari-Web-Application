@@ -1,4 +1,4 @@
-package com.suvadhari.backend.entity.postgresql;
+package com.suvadhari.adminapi.entity.postgresql;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

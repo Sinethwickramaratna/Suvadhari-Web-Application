@@ -9,9 +9,9 @@ RUN mvn -B -q package -DskipTests
 # --- run -----------------------------------------------------------------
 FROM eclipse-temurin:17-jre
 WORKDIR /app
-RUN useradd --system --uid 1001 suvadhari && mkdir -p /app/logs && chown suvadhari /app/logs
-COPY --from=build /workspace/target/suvadhari-backend.jar app.jar
-USER suvadhari
+RUN useradd --system --uid 1001 adminapi && mkdir -p /app/logs && chown adminapi /app/logs
+COPY --from=build /workspace/target/admin-api.jar app.jar
+USER adminapi
 ENV TZ=UTC \
     JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -Duser.timezone=UTC"
 EXPOSE 5000

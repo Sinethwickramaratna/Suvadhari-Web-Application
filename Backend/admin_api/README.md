@@ -1,6 +1,17 @@
-# Suvadhari backend (Spring Boot)
+# admin_api (Spring Boot microservice)
 
-Spring Boot 4.2 / Java 17 API that replaces the old Node/Express server in `../Server`.
+The `admin_api` microservice of the Suvadhari platform (Spring Boot 4.2 / Java 17). It manages user
+accounts: registration with e-mail verification, login, access and refresh tokens, password reset,
+roles and the user list. It also still serves the patient, hospital and reference-data endpoints
+below until they move into their own services (see [../README.md](../README.md)).
+
+- Folder: `Web/Backend/admin_api`
+- Main class: `com.suvadhari.adminapi.AdminApiApplication`
+- Maven artifact / jar: `admin-api` / `target/admin-api.jar`
+- Port: `ADMIN_API_PORT` (default 5000; the old `BACKEND_PORT` name still works)
+
+Access tokens are HS256 JWTs signed with `JWT_SECRET` (issuer `suvadhari`). Another service can
+check them by using the same secret and issuer, so it does not need to call this service on every request.
 
 ## Polyglot persistence
 
@@ -71,8 +82,8 @@ The registration transaction writes the MongoDB document last. If the PostgreSQL
 
 1. Create the database once (psql or pgAdmin): `CREATE DATABASE suvadhari;`
 2. Fill in `POSTGRES_PASSWORD` and `NATIONAL_ID_ENCRYPTION_KEY` in `.env` (see `.env.example` for every setting).
-3. `mvn spring-boot:run` (or `mvn package` then `java -jar target/suvadhari-backend.jar`).
-   The API listens on `BACKEND_PORT` (5000). Tables and reference data are created on first start.
+3. From this folder: `mvn spring-boot:run` (or `mvn package` then `java -jar target/admin-api.jar`).
+   The API listens on `ADMIN_API_PORT` (5000). Tables and reference data are created on first start.
    `SEED_HOSPITALS=true` (the default) adds any hospital from `seed/hospitals.json` that is missing.
    The seeded coordinates are approximate (town or hospital-site level) and should be checked before they are used for maps or distances.
 

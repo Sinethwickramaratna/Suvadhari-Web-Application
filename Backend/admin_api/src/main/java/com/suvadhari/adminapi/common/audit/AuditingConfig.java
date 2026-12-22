@@ -1,4 +1,4 @@
-package com.suvadhari.backend.common.audit;
+package com.suvadhari.adminapi.common.audit;
 
 import java.time.Clock;
 import java.util.Optional;

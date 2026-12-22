@@ -1,12 +1,12 @@
-package com.suvadhari.backend.dto.request;
+package com.suvadhari.adminapi.dto.request;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
-import com.suvadhari.backend.model.Gender;
-import com.suvadhari.backend.model.Role;
-import com.suvadhari.backend.user.AccountRules;
+import com.suvadhari.adminapi.model.Gender;
+import com.suvadhari.adminapi.model.Role;
+import com.suvadhari.adminapi.user.AccountRules;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;

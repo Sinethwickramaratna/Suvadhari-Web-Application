@@ -1,16 +1,16 @@
-package com.suvadhari.backend.service;
+package com.suvadhari.adminapi.service;
 
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 
-import com.suvadhari.backend.common.error.ApiException;
-import com.suvadhari.backend.common.util.Hashing;
-import com.suvadhari.backend.common.util.RandomIds;
-import com.suvadhari.backend.config.AppProperties;
-import com.suvadhari.backend.entity.postgresql.VerificationCode;
-import com.suvadhari.backend.model.VerificationPurpose;
-import com.suvadhari.backend.repository.VerificationCodeRepository;
+import com.suvadhari.adminapi.common.error.ApiException;
+import com.suvadhari.adminapi.common.util.Hashing;
+import com.suvadhari.adminapi.common.util.RandomIds;
+import com.suvadhari.adminapi.config.AppProperties;
+import com.suvadhari.adminapi.entity.postgresql.VerificationCode;
+import com.suvadhari.adminapi.model.VerificationPurpose;
+import com.suvadhari.adminapi.repository.VerificationCodeRepository;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;

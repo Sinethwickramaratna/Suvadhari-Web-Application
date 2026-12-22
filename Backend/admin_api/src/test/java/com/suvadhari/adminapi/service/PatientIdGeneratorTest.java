@@ -1,11 +1,11 @@
-package com.suvadhari.backend.service;
+package com.suvadhari.adminapi.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.LocalDate;
 
-import com.suvadhari.backend.common.error.ApiException;
+import com.suvadhari.adminapi.common.error.ApiException;
 
 import org.junit.jupiter.api.Test;
 

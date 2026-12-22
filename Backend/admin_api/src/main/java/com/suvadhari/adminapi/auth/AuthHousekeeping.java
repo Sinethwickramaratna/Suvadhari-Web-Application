@@ -1,11 +1,11 @@
-package com.suvadhari.backend.auth;
+package com.suvadhari.adminapi.auth;
 
 import java.time.Clock;
 import java.time.Instant;
 
-import com.suvadhari.backend.repository.PendingRegistrationRepository;
-import com.suvadhari.backend.repository.UserAuthRepository;
-import com.suvadhari.backend.repository.VerificationCodeRepository;
+import com.suvadhari.adminapi.repository.PendingRegistrationRepository;
+import com.suvadhari.adminapi.repository.UserAuthRepository;
+import com.suvadhari.adminapi.repository.VerificationCodeRepository;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

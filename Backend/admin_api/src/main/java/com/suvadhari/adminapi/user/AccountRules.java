@@ -1,4 +1,4 @@
-package com.suvadhari.backend.user;
+package com.suvadhari.adminapi.user;
 
 import java.util.Locale;
 

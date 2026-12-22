@@ -1,4 +1,4 @@
-package com.suvadhari.backend.hospital;
+package com.suvadhari.adminapi.hospital;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -8,12 +8,12 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import com.suvadhari.backend.entity.postgresql.District;
-import com.suvadhari.backend.entity.postgresql.Hospital;
-import com.suvadhari.backend.entity.postgresql.Province;
-import com.suvadhari.backend.repository.DistrictRepository;
-import com.suvadhari.backend.repository.HospitalRepository;
-import com.suvadhari.backend.repository.ProvinceRepository;
+import com.suvadhari.adminapi.entity.postgresql.District;
+import com.suvadhari.adminapi.entity.postgresql.Hospital;
+import com.suvadhari.adminapi.entity.postgresql.Province;
+import com.suvadhari.adminapi.repository.DistrictRepository;
+import com.suvadhari.adminapi.repository.HospitalRepository;
+import com.suvadhari.adminapi.repository.ProvinceRepository;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

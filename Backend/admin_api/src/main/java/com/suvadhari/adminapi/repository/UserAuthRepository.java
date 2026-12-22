@@ -1,10 +1,10 @@
-package com.suvadhari.backend.repository;
+package com.suvadhari.adminapi.repository;
 
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
-import com.suvadhari.backend.entity.postgresql.UserAuth;
+import com.suvadhari.adminapi.entity.postgresql.UserAuth;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;

@@ -1,6 +1,6 @@
-package com.suvadhari.backend.dto.request;
+package com.suvadhari.adminapi.dto.request;
 
-import com.suvadhari.backend.user.AccountRules;
+import com.suvadhari.adminapi.user.AccountRules;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;

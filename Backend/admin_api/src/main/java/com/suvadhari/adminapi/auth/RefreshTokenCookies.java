@@ -1,10 +1,10 @@
-package com.suvadhari.backend.auth;
+package com.suvadhari.adminapi.auth;
 
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 
-import com.suvadhari.backend.config.AppProperties;
+import com.suvadhari.adminapi.config.AppProperties;
 
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Component;

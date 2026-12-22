@@ -1,9 +1,9 @@
-package com.suvadhari.backend.entity.postgresql;
+package com.suvadhari.adminapi.entity.postgresql;
 
 import java.time.Instant;
 import java.util.UUID;
 
-import com.suvadhari.backend.model.VerificationPurpose;
+import com.suvadhari.adminapi.model.VerificationPurpose;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

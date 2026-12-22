@@ -1,12 +1,12 @@
-package com.suvadhari.backend.service;
+package com.suvadhari.adminapi.service;
 
 import java.time.Clock;
 import java.time.Instant;
 import java.util.UUID;
 
-import com.suvadhari.backend.config.AppProperties;
-import com.suvadhari.backend.model.AccessToken;
-import com.suvadhari.backend.model.Account;
+import com.suvadhari.adminapi.config.AppProperties;
+import com.suvadhari.adminapi.model.AccessToken;
+import com.suvadhari.adminapi.model.Account;
 
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;

@@ -1,4 +1,4 @@
-package com.suvadhari.backend.security;
+package com.suvadhari.adminapi.security;
 
 import java.nio.charset.StandardCharsets;
 
@@ -6,8 +6,8 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
-import com.suvadhari.backend.config.AppProperties;
-import com.suvadhari.backend.service.TokenService;
+import com.suvadhari.adminapi.config.AppProperties;
+import com.suvadhari.adminapi.service.TokenService;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

@@ -1,4 +1,4 @@
-package com.suvadhari.backend.dto.response;
+package com.suvadhari.adminapi.dto.response;
 
 import java.util.List;
 import java.util.UUID;

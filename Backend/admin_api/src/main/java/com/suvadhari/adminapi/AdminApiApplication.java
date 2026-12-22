@@ -1,4 +1,4 @@
-package com.suvadhari.backend;
+package com.suvadhari.adminapi;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -8,9 +8,9 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @SpringBootApplication
 @ConfigurationPropertiesScan
 @EnableScheduling
-public class SuvadhariBackendApplication {
+public class AdminApiApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(SuvadhariBackendApplication.class, args);
+        SpringApplication.run(AdminApiApplication.class, args);
     }
 }

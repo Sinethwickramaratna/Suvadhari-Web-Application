@@ -1,8 +1,8 @@
-package com.suvadhari.backend.security;
+package com.suvadhari.adminapi.security;
 
 import java.util.UUID;
 
-import com.suvadhari.backend.common.error.ApiException;
+import com.suvadhari.adminapi.common.error.ApiException;
 
 import org.springframework.security.oauth2.jwt.Jwt;
 

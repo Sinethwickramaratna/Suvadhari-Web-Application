@@ -7,6 +7,8 @@
 import logger from '../utils/logger';
 
 export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api').replace(/\/+$/, '');
+// The family network microservice (family_api). Same access token; sessions are still refreshed by admin_api.
+export const FAMILY_API_BASE_URL = (import.meta.env.VITE_FAMILY_API_BASE_URL || 'http://localhost:5001/api').replace(/\/+$/, '');
 
 // Remembers that this browser may hold a refresh cookie, so a visitor who never signed in
 // is not sent to /auth/refresh on every page load. Also lets other tabs see sign-out.
@@ -173,11 +175,12 @@ async function readJson(response) {
 /**
  * fetch wrapper for the Suvadhari API.
  * @param {string} path  e.g. '/patient/dashboard'
- * @param {{method?: string, body?: unknown, auth?: boolean}} options
+ * @param {{method?: string, body?: unknown, auth?: boolean, baseUrl?: string}} options
  *        auth=false for public endpoints (login, register…): no token, no refresh on 401.
+ *        baseUrl: another Suvadhari service (e.g. FAMILY_API_BASE_URL); defaults to admin_api.
  * @returns parsed JSON (or null), throws ApiError with the server's message on failure.
  */
-export async function apiFetch(path, { method = 'GET', body, auth = true } = {}, isRetry = false) {
+export async function apiFetch(path, { method = 'GET', body, auth = true, baseUrl = API_BASE_URL } = {}, isRetry = false) {
     if (auth && accessToken && Date.now() > accessTokenExpiresAt - 10_000) {
         await refreshSession().catch(() => {});
     }
@@ -186,7 +189,7 @@ export async function apiFetch(path, { method = 'GET', body, auth = true } = {},
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     if (auth && accessToken) headers.Authorization = `Bearer ${accessToken}`;
 
-    const url = `${API_BASE_URL}${path}`;
+    const url = `${baseUrl}${path}`;
     let response;
     try {
         response = await fetch(url, {
@@ -207,7 +210,7 @@ export async function apiFetch(path, { method = 'GET', body, auth = true } = {},
         } catch {
             throw new ApiError('Your session has expired. Please sign in again.', 401);
         }
-        return apiFetch(path, { method, body, auth }, true);
+        return apiFetch(path, { method, body, auth, baseUrl }, true);
     }
 
     const data = await readJson(response);

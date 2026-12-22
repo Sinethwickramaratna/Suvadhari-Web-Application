@@ -1,14 +1,14 @@
-package com.suvadhari.backend.service;
+package com.suvadhari.adminapi.service;
 
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import com.suvadhari.backend.common.error.ApiException;
-import com.suvadhari.backend.dto.request.CreateHospitalRequest;
-import com.suvadhari.backend.dto.response.HospitalResponse;
-import com.suvadhari.backend.entity.postgresql.Hospital;
-import com.suvadhari.backend.repository.HospitalRepository;
+import com.suvadhari.adminapi.common.error.ApiException;
+import com.suvadhari.adminapi.dto.request.CreateHospitalRequest;
+import com.suvadhari.adminapi.dto.response.HospitalResponse;
+import com.suvadhari.adminapi.entity.postgresql.Hospital;
+import com.suvadhari.adminapi.repository.HospitalRepository;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

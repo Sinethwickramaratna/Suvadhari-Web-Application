@@ -1,8 +1,8 @@
-package com.suvadhari.backend.dto.request;
+package com.suvadhari.adminapi.dto.request;
 
 import java.util.UUID;
 
-import com.suvadhari.backend.model.MedicalEntryKind;
+import com.suvadhari.adminapi.model.MedicalEntryKind;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

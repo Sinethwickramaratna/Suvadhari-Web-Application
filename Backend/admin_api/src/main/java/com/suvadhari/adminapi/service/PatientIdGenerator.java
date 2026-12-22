@@ -1,12 +1,12 @@
-package com.suvadhari.backend.service;
+package com.suvadhari.adminapi.service;
 
 import java.text.Normalizer;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.Locale;
 
-import com.suvadhari.backend.common.error.ApiException;
-import com.suvadhari.backend.repository.PatientProfileRepository;
+import com.suvadhari.adminapi.common.error.ApiException;
+import com.suvadhari.adminapi.repository.PatientProfileRepository;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;

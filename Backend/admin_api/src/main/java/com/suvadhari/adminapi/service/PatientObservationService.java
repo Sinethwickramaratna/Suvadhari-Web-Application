@@ -1,4 +1,4 @@
-package com.suvadhari.backend.service;
+package com.suvadhari.adminapi.service;
 
 import static org.springframework.data.mongodb.core.query.Criteria.where;
 import static org.springframework.data.mongodb.core.query.Query.query;
@@ -9,11 +9,11 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import com.suvadhari.backend.common.error.ApiException;
-import com.suvadhari.backend.entity.mongodb.PatientObservation;
-import com.suvadhari.backend.entity.mongodb.PatientObservation.MedicalEntry;
-import com.suvadhari.backend.entity.mongodb.PatientObservation.Measurement;
-import com.suvadhari.backend.model.MedicalEntryKind;
+import com.suvadhari.adminapi.common.error.ApiException;
+import com.suvadhari.adminapi.entity.mongodb.PatientObservation;
+import com.suvadhari.adminapi.entity.mongodb.PatientObservation.MedicalEntry;
+import com.suvadhari.adminapi.entity.mongodb.PatientObservation.Measurement;
+import com.suvadhari.adminapi.model.MedicalEntryKind;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

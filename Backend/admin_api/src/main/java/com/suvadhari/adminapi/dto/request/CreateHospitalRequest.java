@@ -1,4 +1,4 @@
-package com.suvadhari.backend.dto.request;
+package com.suvadhari.adminapi.dto.request;
 
 import java.math.BigDecimal;
 

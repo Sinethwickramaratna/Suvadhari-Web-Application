@@ -1,4 +1,4 @@
-package com.suvadhari.backend.config;
+package com.suvadhari.adminapi.config;
 
 import java.time.Duration;
 import java.util.List;
@@ -25,7 +25,8 @@ public record AppProperties(
         @Valid @NotNull Mail mail,
         @Valid @NotNull Seed seed,
         @Valid @NotNull Encryption encryption,
-        @Valid @NotNull Mongo mongo) {
+        @Valid @NotNull Mongo mongo,
+        @Valid @NotNull Internal internal) {
 
     public record Jwt(
             @NotBlank(message = "JWT_SECRET must be set")
@@ -70,5 +71,12 @@ public record AppProperties(
 
     /** ensureIndexes: create the MongoDB indexes at startup. */
     public record Mongo(boolean ensureIndexes) {
+    }
+
+    /**
+     * apiKey: shared secret other Suvadhari services send as X-Internal-Api-Key to call
+     * /internal/**. Empty = the internal API is closed (every call answers 401).
+     */
+    public record Internal(String apiKey) {
     }
 }

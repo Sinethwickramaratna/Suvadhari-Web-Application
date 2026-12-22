@@ -1,6 +1,6 @@
-package com.suvadhari.backend.dto.response;
+package com.suvadhari.adminapi.dto.response;
 
-import com.suvadhari.backend.model.PatientMatch;
+import com.suvadhari.adminapi.model.PatientMatch;
 
 public record PatientSearchResult(String patientId, String firstName, String lastName, String fullName) {
 

@@ -1,4 +1,4 @@
-package com.suvadhari.backend.registration;
+package com.suvadhari.adminapi.registration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -23,13 +23,13 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-import com.suvadhari.backend.common.crypto.NationalIdCipher;
-import com.suvadhari.backend.entity.mongodb.FamilyNetwork;
-import com.suvadhari.backend.entity.mongodb.PatientObservation;
-import com.suvadhari.backend.model.MedicalEntryKind;
-import com.suvadhari.backend.model.Role;
-import com.suvadhari.backend.service.PatientObservationService.NewEntry;
-import com.suvadhari.backend.support.ApiTestSupport;
+import com.suvadhari.adminapi.common.crypto.NationalIdCipher;
+import com.suvadhari.adminapi.entity.mongodb.FamilyNetwork;
+import com.suvadhari.adminapi.entity.mongodb.PatientObservation;
+import com.suvadhari.adminapi.model.MedicalEntryKind;
+import com.suvadhari.adminapi.model.Role;
+import com.suvadhari.adminapi.service.PatientObservationService.NewEntry;
+import com.suvadhari.adminapi.support.ApiTestSupport;
 
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;

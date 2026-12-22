@@ -1,9 +1,9 @@
-package com.suvadhari.backend.controller;
+package com.suvadhari.adminapi.controller;
 
 import java.util.List;
 
-import com.suvadhari.backend.dto.response.AccountSummary;
-import com.suvadhari.backend.service.AccountService;
+import com.suvadhari.adminapi.dto.response.AccountSummary;
+import com.suvadhari.adminapi.service.AccountService;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

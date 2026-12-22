@@ -1,4 +1,4 @@
-package com.suvadhari.backend.common.crypto;
+package com.suvadhari.adminapi.common.crypto;
 
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
@@ -11,7 +11,7 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 
-import com.suvadhari.backend.config.AppProperties;
+import com.suvadhari.adminapi.config.AppProperties;
 
 import org.springframework.stereotype.Component;
 

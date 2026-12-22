@@ -1,4 +1,4 @@
-package com.suvadhari.backend.auth;
+package com.suvadhari.adminapi.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -20,12 +20,12 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.jayway.jsonpath.JsonPath;
-import com.suvadhari.backend.entity.postgresql.UserAuth;
-import com.suvadhari.backend.model.Role;
-import com.suvadhari.backend.model.RoleAssignmentStatus;
-import com.suvadhari.backend.repository.UserAuthRepository;
-import com.suvadhari.backend.repository.UserRoleRepository;
-import com.suvadhari.backend.support.ApiTestSupport;
+import com.suvadhari.adminapi.entity.postgresql.UserAuth;
+import com.suvadhari.adminapi.model.Role;
+import com.suvadhari.adminapi.model.RoleAssignmentStatus;
+import com.suvadhari.adminapi.repository.UserAuthRepository;
+import com.suvadhari.adminapi.repository.UserRoleRepository;
+import com.suvadhari.adminapi.support.ApiTestSupport;
 
 import jakarta.servlet.http.Cookie;
 

@@ -1,8 +1,8 @@
-package com.suvadhari.backend.config;
+package com.suvadhari.adminapi.config;
 
-import com.suvadhari.backend.entity.mongodb.FamilyNetwork;
-import com.suvadhari.backend.entity.mongodb.PatientObservation;
-import com.suvadhari.backend.entity.mongodb.PharmacyProfile;
+import com.suvadhari.adminapi.entity.mongodb.FamilyNetwork;
+import com.suvadhari.adminapi.entity.mongodb.PatientObservation;
+import com.suvadhari.adminapi.entity.mongodb.PharmacyProfile;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

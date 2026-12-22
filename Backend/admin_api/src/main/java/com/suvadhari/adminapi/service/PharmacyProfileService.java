@@ -1,4 +1,4 @@
-package com.suvadhari.backend.service;
+package com.suvadhari.adminapi.service;
 
 import static org.springframework.data.mongodb.core.query.Criteria.where;
 import static org.springframework.data.mongodb.core.query.Query.query;
@@ -6,7 +6,7 @@ import static org.springframework.data.mongodb.core.query.Query.query;
 import java.util.Optional;
 import java.util.UUID;
 
-import com.suvadhari.backend.entity.mongodb.PharmacyProfile;
+import com.suvadhari.adminapi.entity.mongodb.PharmacyProfile;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

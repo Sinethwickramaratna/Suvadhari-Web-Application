@@ -1,4 +1,4 @@
-package com.suvadhari.backend.entity.postgresql;
+package com.suvadhari.adminapi.entity.postgresql;
 
 import java.util.UUID;
 

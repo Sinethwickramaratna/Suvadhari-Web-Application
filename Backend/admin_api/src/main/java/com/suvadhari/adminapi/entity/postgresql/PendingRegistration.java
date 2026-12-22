@@ -1,9 +1,9 @@
-package com.suvadhari.backend.entity.postgresql;
+package com.suvadhari.adminapi.entity.postgresql;
 
 import java.time.Instant;
 import java.util.UUID;
 
-import com.suvadhari.backend.model.Role;
+import com.suvadhari.adminapi.model.Role;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -37,7 +37,7 @@ public class PendingRegistration extends AuditedEntity<UUID> {
     @Column(name = "role_name", nullable = false, length = 20)
     private Role role;
 
-    /** {@link com.suvadhari.backend.model.ProfileDetails} serialised as JSON (jsonb column). */
+    /** {@link com.suvadhari.adminapi.model.ProfileDetails} serialised as JSON (jsonb column). */
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "profile_data", nullable = false)
     private String profileData;

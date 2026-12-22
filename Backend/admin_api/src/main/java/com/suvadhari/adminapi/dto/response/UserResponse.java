@@ -1,9 +1,9 @@
-package com.suvadhari.backend.dto.response;
+package com.suvadhari.adminapi.dto.response;
 
 import java.util.UUID;
 
-import com.suvadhari.backend.model.Account;
-import com.suvadhari.backend.model.Role;
+import com.suvadhari.adminapi.model.Account;
+import com.suvadhari.adminapi.model.Role;
 
 /**
  * The signed-in user (never includes credentials or token data). {@code profileId} is the

@@ -1,4 +1,4 @@
-package com.suvadhari.backend.common.error;
+package com.suvadhari.adminapi.common.error;
 
 import org.springframework.http.HttpStatus;
 

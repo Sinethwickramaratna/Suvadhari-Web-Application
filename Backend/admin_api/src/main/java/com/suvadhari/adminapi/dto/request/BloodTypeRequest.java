@@ -1,6 +1,6 @@
-package com.suvadhari.backend.dto.request;
+package com.suvadhari.adminapi.dto.request;
 
-import com.suvadhari.backend.model.BloodTypes;
+import com.suvadhari.adminapi.model.BloodTypes;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;

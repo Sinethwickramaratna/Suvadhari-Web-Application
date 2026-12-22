@@ -1,4 +1,4 @@
-package com.suvadhari.backend.entity.mongodb;
+package com.suvadhari.adminapi.entity.mongodb;
 
 import java.util.UUID;
 

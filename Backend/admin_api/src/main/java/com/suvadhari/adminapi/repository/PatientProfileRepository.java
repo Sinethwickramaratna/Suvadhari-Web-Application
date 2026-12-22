@@ -1,12 +1,13 @@
-package com.suvadhari.backend.repository;
+package com.suvadhari.adminapi.repository;
 
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import com.suvadhari.backend.entity.postgresql.PatientProfile;
-import com.suvadhari.backend.model.PatientMatch;
+import com.suvadhari.adminapi.entity.postgresql.PatientProfile;
+import com.suvadhari.adminapi.model.DirectoryEntry;
+import com.suvadhari.adminapi.model.PatientMatch;
 
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -26,7 +27,7 @@ public interface PatientProfileRepository extends JpaRepository<PatientProfile, 
      * LIKE wildcards escaped with '\'), or whose patient ID is exactly {@code exactId}.
      */
     @Query("""
-            select new com.suvadhari.backend.model.PatientMatch(p.patientId, u.firstName, u.lastName, u.legalFullName)
+            select new com.suvadhari.adminapi.model.PatientMatch(p.patientId, u.firstName, u.lastName, u.legalFullName)
               from PatientProfile p
               join User u on u.id = p.userId
              where p.patientId <> :excludeId
@@ -40,10 +41,28 @@ public interface PatientProfileRepository extends JpaRepository<PatientProfile, 
                               @Param("excludeId") String excludeId, Pageable page);
 
     @Query("""
-            select new com.suvadhari.backend.model.PatientMatch(p.patientId, u.firstName, u.lastName, u.legalFullName)
+            select new com.suvadhari.adminapi.model.PatientMatch(p.patientId, u.firstName, u.lastName, u.legalFullName)
               from PatientProfile p
               join User u on u.id = p.userId
              where p.patientId in :ids
             """)
     List<PatientMatch> findMatches(@Param("ids") Collection<String> ids);
+
+    /** Internal directory: the patients among these users. */
+    @Query("""
+            select new com.suvadhari.adminapi.model.DirectoryEntry(u.id, p.patientId, u.firstName, u.lastName, u.gender, u.status)
+              from PatientProfile p
+              join User u on u.id = p.userId
+             where p.userId in :userIds
+            """)
+    List<DirectoryEntry> findDirectoryEntries(@Param("userIds") Collection<UUID> userIds);
+
+    /** Internal directory: the patient with this patient ID. */
+    @Query("""
+            select new com.suvadhari.adminapi.model.DirectoryEntry(u.id, p.patientId, u.firstName, u.lastName, u.gender, u.status)
+              from PatientProfile p
+              join User u on u.id = p.userId
+             where p.patientId = :patientId
+            """)
+    Optional<DirectoryEntry> findDirectoryEntry(@Param("patientId") String patientId);
 }

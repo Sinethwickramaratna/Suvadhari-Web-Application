@@ -1,10 +1,10 @@
-package com.suvadhari.backend.entity.postgresql;
+package com.suvadhari.adminapi.entity.postgresql;
 
 import java.time.LocalDate;
 import java.util.UUID;
 
-import com.suvadhari.backend.model.Gender;
-import com.suvadhari.backend.model.UserStatus;
+import com.suvadhari.adminapi.model.Gender;
+import com.suvadhari.adminapi.model.UserStatus;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

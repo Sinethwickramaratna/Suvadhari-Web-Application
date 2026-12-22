@@ -1,4 +1,4 @@
-package com.suvadhari.backend.common.util;
+package com.suvadhari.adminapi.common.util;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;

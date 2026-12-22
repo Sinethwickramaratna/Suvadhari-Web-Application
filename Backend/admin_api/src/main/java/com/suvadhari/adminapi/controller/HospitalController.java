@@ -1,10 +1,10 @@
-package com.suvadhari.backend.controller;
+package com.suvadhari.adminapi.controller;
 
 import java.util.List;
 
-import com.suvadhari.backend.dto.request.CreateHospitalRequest;
-import com.suvadhari.backend.dto.response.HospitalResponse;
-import com.suvadhari.backend.service.HospitalService;
+import com.suvadhari.adminapi.dto.request.CreateHospitalRequest;
+import com.suvadhari.adminapi.dto.response.HospitalResponse;
+import com.suvadhari.adminapi.service.HospitalService;
 
 import jakarta.validation.Valid;
 

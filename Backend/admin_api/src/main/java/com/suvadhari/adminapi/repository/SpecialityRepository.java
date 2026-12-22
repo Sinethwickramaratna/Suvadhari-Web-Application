@@ -1,8 +1,8 @@
-package com.suvadhari.backend.repository;
+package com.suvadhari.adminapi.repository;
 
 import java.util.UUID;
 
-import com.suvadhari.backend.entity.postgresql.Speciality;
+import com.suvadhari.adminapi.entity.postgresql.Speciality;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

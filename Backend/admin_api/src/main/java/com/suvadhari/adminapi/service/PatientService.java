@@ -1,4 +1,4 @@
-package com.suvadhari.backend.service;
+package com.suvadhari.adminapi.service;
 
 import java.time.Clock;
 import java.time.LocalDate;
@@ -12,23 +12,23 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import com.suvadhari.backend.common.error.ApiException;
-import com.suvadhari.backend.dto.request.AddMeasurementRequest;
-import com.suvadhari.backend.dto.request.MedicalEntryRequest;
-import com.suvadhari.backend.dto.response.FamilyMemberView;
-import com.suvadhari.backend.dto.response.MedicalEntryView;
-import com.suvadhari.backend.dto.response.ObservationsResponse;
-import com.suvadhari.backend.dto.response.PatientSearchResult;
-import com.suvadhari.backend.dto.response.PatientSummary;
-import com.suvadhari.backend.entity.mongodb.FamilyNetwork;
-import com.suvadhari.backend.entity.mongodb.PatientObservation;
-import com.suvadhari.backend.entity.mongodb.PatientObservation.Measurement;
-import com.suvadhari.backend.entity.postgresql.User;
-import com.suvadhari.backend.model.BloodTypes;
-import com.suvadhari.backend.model.PatientMatch;
-import com.suvadhari.backend.model.ProfileDetails;
-import com.suvadhari.backend.repository.PatientProfileRepository;
-import com.suvadhari.backend.repository.UserRepository;
+import com.suvadhari.adminapi.common.error.ApiException;
+import com.suvadhari.adminapi.dto.request.AddMeasurementRequest;
+import com.suvadhari.adminapi.dto.request.MedicalEntryRequest;
+import com.suvadhari.adminapi.dto.response.FamilyMemberView;
+import com.suvadhari.adminapi.dto.response.MedicalEntryView;
+import com.suvadhari.adminapi.dto.response.ObservationsResponse;
+import com.suvadhari.adminapi.dto.response.PatientSearchResult;
+import com.suvadhari.adminapi.dto.response.PatientSummary;
+import com.suvadhari.adminapi.entity.mongodb.FamilyNetwork;
+import com.suvadhari.adminapi.entity.mongodb.PatientObservation;
+import com.suvadhari.adminapi.entity.mongodb.PatientObservation.Measurement;
+import com.suvadhari.adminapi.entity.postgresql.User;
+import com.suvadhari.adminapi.model.BloodTypes;
+import com.suvadhari.adminapi.model.PatientMatch;
+import com.suvadhari.adminapi.model.ProfileDetails;
+import com.suvadhari.adminapi.repository.PatientProfileRepository;
+import com.suvadhari.adminapi.repository.UserRepository;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

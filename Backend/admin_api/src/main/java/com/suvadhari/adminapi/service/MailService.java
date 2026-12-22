@@ -1,4 +1,4 @@
-package com.suvadhari.backend.service;
+package com.suvadhari.adminapi.service;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -6,8 +6,8 @@ import java.io.UnsupportedEncodingException;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
-import com.suvadhari.backend.common.error.ApiException;
-import com.suvadhari.backend.config.AppProperties;
+import com.suvadhari.adminapi.common.error.ApiException;
+import com.suvadhari.adminapi.config.AppProperties;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;

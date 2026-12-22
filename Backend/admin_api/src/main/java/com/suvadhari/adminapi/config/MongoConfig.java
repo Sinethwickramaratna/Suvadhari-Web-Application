@@ -1,4 +1,4 @@
-package com.suvadhari.backend.config;
+package com.suvadhari.adminapi.config;
 
 import java.util.List;
 import java.util.UUID;

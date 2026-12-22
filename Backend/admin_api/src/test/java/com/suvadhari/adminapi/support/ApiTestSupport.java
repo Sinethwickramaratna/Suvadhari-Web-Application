@@ -1,4 +1,4 @@
-package com.suvadhari.backend.support;
+package com.suvadhari.adminapi.support;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -13,11 +13,11 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.jayway.jsonpath.JsonPath;
-import com.suvadhari.backend.model.Role;
-import com.suvadhari.backend.service.FamilyNetworkService;
-import com.suvadhari.backend.service.MailService;
-import com.suvadhari.backend.service.PatientObservationService;
-import com.suvadhari.backend.service.PharmacyProfileService;
+import com.suvadhari.adminapi.model.Role;
+import com.suvadhari.adminapi.service.FamilyNetworkService;
+import com.suvadhari.adminapi.service.MailService;
+import com.suvadhari.adminapi.service.PatientObservationService;
+import com.suvadhari.adminapi.service.PharmacyProfileService;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.mockito.ArgumentCaptor;

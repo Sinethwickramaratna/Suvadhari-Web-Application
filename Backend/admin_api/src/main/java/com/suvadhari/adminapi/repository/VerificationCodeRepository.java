@@ -1,7 +1,7 @@
-package com.suvadhari.backend.repository;
+package com.suvadhari.adminapi.repository;
 
-import com.suvadhari.backend.entity.postgresql.VerificationCode;
-import com.suvadhari.backend.model.VerificationPurpose;
+import com.suvadhari.adminapi.entity.postgresql.VerificationCode;
+import com.suvadhari.adminapi.model.VerificationPurpose;
 
 import java.time.Instant;
 import java.util.Optional;

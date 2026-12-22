@@ -1,4 +1,4 @@
-package com.suvadhari.backend.common.audit;
+package com.suvadhari.adminapi.common.audit;
 
 import java.util.Optional;
 import java.util.UUID;

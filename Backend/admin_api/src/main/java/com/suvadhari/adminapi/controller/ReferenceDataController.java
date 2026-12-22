@@ -1,9 +1,9 @@
-package com.suvadhari.backend.controller;
+package com.suvadhari.adminapi.controller;
 
 import java.time.Duration;
 
-import com.suvadhari.backend.dto.response.ReferenceDataResponse;
-import com.suvadhari.backend.service.ReferenceDataService;
+import com.suvadhari.adminapi.dto.response.ReferenceDataResponse;
+import com.suvadhari.adminapi.service.ReferenceDataService;
 
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;

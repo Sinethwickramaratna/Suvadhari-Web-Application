@@ -1,8 +1,8 @@
-package com.suvadhari.backend.service;
+package com.suvadhari.adminapi.service;
 
 import java.util.Optional;
 
-import com.suvadhari.backend.entity.mongodb.FamilyNetwork;
+import com.suvadhari.adminapi.entity.mongodb.FamilyNetwork;
 
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.stereotype.Service;

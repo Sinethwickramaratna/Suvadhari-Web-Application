@@ -1,4 +1,4 @@
-package com.suvadhari.backend.entity.mongodb;
+package com.suvadhari.adminapi.entity.mongodb;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import com.suvadhari.backend.model.MedicalEntryKind;
+import com.suvadhari.adminapi.model.MedicalEntryKind;
 
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;

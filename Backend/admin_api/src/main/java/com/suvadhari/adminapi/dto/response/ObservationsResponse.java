@@ -1,11 +1,11 @@
-package com.suvadhari.backend.dto.response;
+package com.suvadhari.adminapi.dto.response;
 
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
 
-import com.suvadhari.backend.entity.mongodb.PatientObservation;
-import com.suvadhari.backend.entity.mongodb.PatientObservation.Measurement;
+import com.suvadhari.adminapi.entity.mongodb.PatientObservation;
+import com.suvadhari.adminapi.entity.mongodb.PatientObservation.Measurement;
 
 /** A patient's full observation record; readings are newest first. */
 public record ObservationsResponse(

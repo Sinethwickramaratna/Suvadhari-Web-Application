@@ -13,6 +13,8 @@ app:
     national-id-key: AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=   # test-only key
   mongo:
     ensure-indexes: false    # MongoDB is not running in these tests
+  internal:
+    api-key: test-internal-key-shared-with-family-api
   rate-limit:
     auth-requests-per-minute: 10000
 logging:

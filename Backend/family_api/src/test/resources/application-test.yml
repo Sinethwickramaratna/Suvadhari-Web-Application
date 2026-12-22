@@ -1,0 +1,15 @@
+# Test overrides: embedded PostgreSQL (see EmbeddedPostgresSupport), no admin_api (the directory is faked).
+app:
+  jwt:
+    secret: test-secret-0123456789-abcdefghijklmnopqrstuvwxyz
+  internal:
+    api-key: test-internal-key-for-clinical-services
+  admin-api:
+    base-url: http://localhost:1          # unused: UserDirectory is replaced in these tests
+    internal-api-key: unused
+  family:
+    max-members-per-group: 40
+    max-owned-groups-per-user: 3
+logging:
+  file:
+    path: target/test-logs

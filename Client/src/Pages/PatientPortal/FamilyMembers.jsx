@@ -1,264 +1,385 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import PortalLayout from '../../components/PatientPortal/PortalLayout';
-import Dropdown from '../../components/Dropdown';
+import AddRelativeForm from '../../components/FamilyNetwork/AddRelativeForm';
+import ConnectPeopleForm from '../../components/FamilyNetwork/ConnectPeopleForm';
+import MemberPanel from '../../components/FamilyNetwork/MemberPanel';
+import InvitationsPanel from '../../components/FamilyNetwork/InvitationsPanel';
 import logger from '../../utils/logger';
 import { apiFetch } from '../../api/http';
+import { archiveGroup, createGroup, getTree, listGroups, listMembers, myInvitations, updateGroup } from '../../api/family';
 import { useAuth } from '../../auth/AuthContext';
+
+// React Flow is only needed on this page: keep it out of the main bundle.
+const FamilyTreeView = lazy(() => import('../../components/FamilyNetwork/FamilyTreeView'));
+
+const SERVICE_DOWN = 'The family network service is not reachable right now. Please try again shortly.';
+
+function CreateNetworkForm({ onCreated, onError, onCancel }) {
+    const [familyName, setFamilyName] = useState('');
+    const [description, setDescription] = useState('');
+    const [saving, setSaving] = useState(false);
+    const submit = async (e) => {
+        e.preventDefault();
+        setSaving(true);
+        try {
+            onCreated(await createGroup(familyName.trim(), description.trim() || undefined));
+        } catch (err) {
+            onError(err.status === 0 ? SERVICE_DOWN : err.message);
+        } finally {
+            setSaving(false);
+        }
+    };
+    return (
+        <form onSubmit={submit} className="max-w-xl space-y-4">
+            <div>
+                <label htmlFor="cn-name" className="field-label">Family network name</label>
+                <input id="cn-name" className="field" required maxLength={150} placeholder="e.g. Perera family"
+                    value={familyName} onChange={(e) => setFamilyName(e.target.value)} />
+            </div>
+            <div>
+                <label htmlFor="cn-desc" className="field-label">Description <span className="field-hint">(optional)</span></label>
+                <input id="cn-desc" className="field" maxLength={500} value={description} onChange={(e) => setDescription(e.target.value)} />
+            </div>
+            <div className="flex gap-2">
+                <button type="submit" className="btn btn-primary" disabled={saving || !familyName.trim()}>
+                    <span className="material-symbols-outlined text-xl" aria-hidden="true">add</span>
+                    {saving ? 'Creating…' : 'Create family network'}
+                </button>
+                {onCancel && <button type="button" className="btn btn-quiet" onClick={onCancel}>Cancel</button>}
+            </div>
+        </form>
+    );
+}
 
 export default function FamilyMembers() {
     // RequireRole guarantees a signed-in PATIENT here.
     const { user } = useAuth();
     const [healthData, setHealthData] = useState(null);
-    const [searchQuery, setSearchQuery] = useState('');
-    const [searchResults, setSearchResults] = useState([]);
-    const [familyMembers, setFamilyMembers] = useState([]);
-    const [selectedMember, setSelectedMember] = useState(null);
-    const [relationship, setRelationship] = useState('');
-    const [loading, setLoading] = useState(false);
-    const [searchLoading, setSearchLoading] = useState(false);
+
+    const [groups, setGroups] = useState(null);
+    const [groupId, setGroupId] = useState(null);
+    const [rootId, setRootId] = useState(null);
+    const [tree, setTree] = useState(null);
+    const [members, setMembers] = useState([]);
+    const [selectedId, setSelectedId] = useState(null);
+    const [invitations, setInvitations] = useState([]);
+    const [creating, setCreating] = useState(false);
+    const [tab, setTab] = useState('add');
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
 
-    const relationships = [
-        { value: 'Father', label: 'Father' },
-        { value: 'Mother', label: 'Mother' },
-        { value: 'Sibling', label: 'Sibling' },
-        { value: 'Spouse', label: 'Spouse' },
-        { value: 'Child', label: 'Child' },
-        { value: 'Grandparent', label: 'Grandparent' },
-        { value: 'Other', label: 'Other' }
-    ];
+    const group = groups?.find((g) => g.id === groupId) ?? null;
+    const canEdit = group?.status === 'ACTIVE' && (group.myAccessRole === 'OWNER' || group.myAccessRole === 'MANAGER');
 
-    const fetchFamilyMembers = useCallback(async () => {
-        try {
-            setFamilyMembers(await apiFetch('/patient/family/list'));
-        } catch (err) {
-            logger.error('FamilyMembers', 'Error fetching family members', err);
-        }
+    const showError = useCallback((message) => {
+        setSuccess('');
+        setError(message);
+    }, []);
+    const showSuccess = useCallback((message) => {
+        setError('');
+        setSuccess(message);
     }, []);
 
+    const applyGroups = useCallback((list, preferId) => {
+        setGroups(list);
+        setGroupId((current) => {
+            const wanted = preferId ?? current;
+            return list.some((g) => g.id === wanted) ? wanted : (list[0]?.id ?? null);
+        });
+    }, []);
+    const applyNetwork = useCallback(([t, m]) => {
+        setTree(t);
+        setMembers(m);
+        setSelectedId((current) => (m.some((x) => x.id === current) ? current : t.rootMemberId));
+    }, []);
+    const failed = useCallback((what) => (err) => {
+        logger.error('FamilyNetwork', `Could not load ${what}`, err);
+        showError(err.status === 0 ? SERVICE_DOWN : err.message);
+    }, [showError]);
+
+    const loadGroups = useCallback((preferId) => listGroups()
+        .then((list) => applyGroups(list, preferId))
+        .catch((err) => {
+            setGroups((current) => current ?? []);
+            failed('family networks')(err);
+        }), [applyGroups, failed]);
+    const loadInvitations = useCallback(() => myInvitations()
+        .then(setInvitations)
+        .catch((err) => logger.error('FamilyNetwork', 'Could not load invitations', err)), []);
+    const loadNetwork = useCallback(() => (groupId
+        ? Promise.all([getTree(groupId, rootId), listMembers(groupId)]).then(applyNetwork).catch(failed('the family tree'))
+        : Promise.resolve()), [groupId, rootId, applyNetwork, failed]);
+
     useEffect(() => {
-        const fetchHealthData = async () => {
-            try {
-                const data = await apiFetch('/patient/dashboard');
-                setHealthData(data.patient);
-            } catch (err) {
-                logger.error('FamilyMembers', 'Error fetching health data', err);
-            }
+        apiFetch('/patient/dashboard')
+            .then((data) => setHealthData(data.patient))
+            .catch((err) => logger.error('FamilyNetwork', 'Error fetching health data', err));
+        let active = true;
+        listGroups()
+            .then((list) => active && applyGroups(list))
+            .catch((err) => {
+                if (!active) return;
+                setGroups([]);
+                failed('family networks')(err);
+            });
+        myInvitations()
+            .then((list) => active && setInvitations(list))
+            .catch((err) => logger.error('FamilyNetwork', 'Could not load invitations', err));
+        return () => {
+            active = false;
         };
+    }, [user.profileId, applyGroups, failed]);
 
-        fetchHealthData();
-        fetchFamilyMembers();
-    }, [user.profileId, fetchFamilyMembers]);
+    // Load the selected network; a slower earlier response never overwrites a newer selection.
+    useEffect(() => {
+        if (!groupId) return undefined;
+        let active = true;
+        Promise.all([getTree(groupId, rootId), listMembers(groupId)])
+            .then((result) => active && applyNetwork(result))
+            .catch((err) => active && failed('the family tree')(err));
+        return () => {
+            active = false;
+        };
+    }, [groupId, rootId, applyNetwork, failed]);
 
-    const handleSearch = async (e) => {
-        e.preventDefault();
-        if (!searchQuery.trim()) return;
+    const refresh = useCallback(async (message) => {
+        if (message) showSuccess(message);
+        await Promise.all([loadNetwork(), loadGroups(), loadInvitations()]);
+    }, [loadNetwork, loadGroups, loadInvitations, showSuccess]);
 
-        setSearchLoading(true);
-        setError('');
-        try {
-            const data = await apiFetch(`/patient/family/search?query=${encodeURIComponent(searchQuery.trim())}`);
-            setSearchResults(data);
-            if (data.length === 0) setError('No patients found with that name or patient ID.');
-        } catch (err) {
-            setError(err.message);
-        } finally {
-            setSearchLoading(false);
-        }
-    };
-
-    const handleAddMember = async () => {
-        if (!selectedMember || !relationship) {
-            setError('Please select a member and their relationship');
-            return;
-        }
-
-        setLoading(true);
+    const selectGroup = (id) => {
+        setGroupId(id);
+        setRootId(null);
+        setSelectedId(null);
         setError('');
         setSuccess('');
+    };
+
+    const storedEdges = useMemo(() => (tree?.relationships ?? []).filter((e) => !e.isDerived), [tree]);
+    const nodeById = useMemo(() => new Map((tree?.members ?? []).map((n) => [n.id, n])), [tree]);
+    const nameOf = useCallback((id) => members.find((m) => m.id === id)?.displayName ?? 'Someone', [members]);
+    const people = useMemo(() => [...members].sort((a, b) => {
+        const ga = nodeById.get(a.id)?.generation ?? 99;
+        const gb = nodeById.get(b.id)?.generation ?? 99;
+        return ga - gb || a.displayName.localeCompare(b.displayName);
+    }), [members, nodeById]);
+    const selected = members.find((m) => m.id === selectedId) ?? null;
+
+    const rename = async () => {
+        const name = window.prompt('New name for this family network', group.familyName);
+        if (!name || !name.trim() || name.trim() === group.familyName) return;
         try {
-            await apiFetch('/patient/family/add', {
-                method: 'POST',
-                body: { patientId: selectedMember.patientId, relationship },
-            });
-            setSuccess('Family member added successfully!');
-            setSelectedMember(null);
-            setRelationship('');
-            setSearchResults([]);
-            setSearchQuery('');
-            fetchFamilyMembers();
+            await updateGroup(group.id, { familyName: name.trim() });
+            refresh('Family network renamed.');
         } catch (err) {
-            setError(err.message);
-        } finally {
-            setLoading(false);
+            showError(err.message);
         }
     };
 
-    const handleRemoveMember = async (patientId) => {
-        if (!window.confirm('Are you sure you want to remove this family member?')) return;
-
+    const archive = async () => {
+        if (!window.confirm(`Archive “${group.familyName}”? It becomes read-only and pending invitations are withdrawn. Nothing is deleted.`)) return;
         try {
-            await apiFetch('/patient/family/remove', { method: 'POST', body: { patientId } });
-            fetchFamilyMembers();
+            await archiveGroup(group.id);
+            refresh('Family network archived.');
         } catch (err) {
-            logger.error('FamilyMembers', 'Error removing member', err);
-            setError(err.message);
+            showError(err.message);
         }
     };
 
     return (
         <PortalLayout user={user} healthData={healthData}>
-                    <div className="panel p-5 sm:p-8 md:p-10">
-                        {/* Header */}
-                        <div className="mb-8 pb-6 border-b-2 border-ink">
-                            <h1 className="text-3xl sm:text-4xl lg:text-[2.75rem] text-ink mb-2">Family Network</h1>
-                            <p className="text-slate-600 text-lg">Connect with your family members to share healthcare data safely.</p>
-                            {error && (
-                                <div className="mt-5 notice notice-error" role="alert">
-                                    <span className="material-symbols-outlined text-lg" aria-hidden="true">error</span>
-                                    {error}
-                                </div>
-                            )}
-                            {success && (
-                                <div className="mt-5 notice notice-success" role="status">
-                                    <span className="material-symbols-outlined text-lg" aria-hidden="true">check_circle</span>
-                                    {success}
-                                </div>
-                            )}
+            <div className="panel p-5 sm:p-8 md:p-10">
+                <div className="mb-8 pb-6 border-b-2 border-ink">
+                    <h1 className="text-3xl sm:text-4xl lg:text-[2.75rem] text-ink mb-2">Family Network</h1>
+                    <p className="text-slate-600 text-lg">Build your family tree. Add the people closest to you and we work out the wider family: grandparents, aunts and uncles, cousins and more.</p>
+                    <div className="mt-5 notice notice-info" role="note">
+                        <span className="material-symbols-outlined text-lg" aria-hidden="true">lock</span>
+                        Your family network records relationships only. Being in someone&apos;s family network never gives them access to your medical records.
+                    </div>
+                    {error && (
+                        <div className="mt-4 notice notice-error" role="alert">
+                            <span className="material-symbols-outlined text-lg" aria-hidden="true">error</span>
+                            {error}
                         </div>
+                    )}
+                    {success && (
+                        <div className="mt-4 notice notice-success" role="status">
+                            <span className="material-symbols-outlined text-lg" aria-hidden="true">check_circle</span>
+                            {success}
+                        </div>
+                    )}
+                </div>
 
-                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12">
-                            {/* Left Column: Search & Add */}
-                            <div className="space-y-8">
-                                <div className="space-y-4">
-                                    <h2 className="text-2xl text-ink flex items-center gap-2">
-                                        <span className="material-symbols-outlined text-electric-blue" aria-hidden="true">person_search</span>
-                                        Find Family Member
-                                    </h2>
-                                    <form onSubmit={handleSearch} className="flex gap-2" role="search">
-                                        <label htmlFor="family-search" className="sr-only">Family member name or patient ID</label>
-                                        <input
-                                            id="family-search"
-                                            className="field flex-grow min-w-0"
-                                            placeholder="Enter name or patient ID..."
-                                            type="text"
-                                            value={searchQuery}
-                                            onChange={(e) => setSearchQuery(e.target.value)}
-                                        />
-                                        <button
-                                            type="submit"
-                                            disabled={searchLoading}
-                                            className="btn btn-primary shrink-0"
-                                        >
-                                            {searchLoading ? (
-                                                <span className="spinner" aria-hidden="true"></span>
-                                            ) : (
-                                                <span className="material-symbols-outlined" aria-hidden="true">search</span>
-                                            )}
-                                            <span className="hidden sm:inline">{searchLoading ? 'Searching…' : 'Search'}</span>
-                                        </button>
-                                    </form>
+                <InvitationsPanel
+                    invitations={invitations}
+                    onError={showError}
+                    onAnswered={({ message, groupId: joined }) => {
+                        showSuccess(message);
+                        loadInvitations();
+                        if (joined) {
+                            setRootId(null);
+                            setSelectedId(null);
+                        }
+                        loadGroups(joined);
+                    }}
+                />
 
-                                    {/* Search Results */}
-                                    {searchResults.length > 0 && (
-                                        <div className="mt-3 border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-200 max-h-56 overflow-y-auto bg-white">
-                                            {searchResults.map((user) => (
-                                                <button
-                                                    type="button"
-                                                    aria-pressed={selectedMember?.patientId === user.patientId}
-                                                    key={user.patientId}
-                                                    onClick={() => setSelectedMember(user)}
-                                                    className={`w-full p-4 text-left transition-colors flex items-center justify-between ${selectedMember?.patientId === user.patientId ? 'bg-accent shadow-[inset_4px_0_0_var(--color-primary)]' : 'hover:bg-paper'}`}
-                                                >
-                                                    <div>
-                                                        <p className="font-bold text-ink">{user.fullName}</p>
-                                                        <p className="text-sm text-slate-500 tabular-nums tracking-wide">{user.patientId}</p>
-                                                    </div>
-                                                    {selectedMember?.patientId === user.patientId && (
-                                                        <span className="material-symbols-outlined text-electric-blue" aria-hidden="true">check_circle</span>
-                                                    )}
-                                                </button>
+                {groups === null ? (
+                    <p className="text-slate-600 flex items-center gap-2"><span className="spinner" aria-hidden="true"></span>Loading your family networks…</p>
+                ) : groups.length === 0 || creating ? (
+                    <section aria-labelledby="create-heading" className="space-y-4">
+                        <h2 id="create-heading" className="text-2xl text-ink flex items-center gap-2">
+                            <span className="material-symbols-outlined text-electric-blue" aria-hidden="true">family_history</span>
+                            {groups.length === 0 ? 'Start your family network' : 'New family network'}
+                        </h2>
+                        {groups.length === 0 && (
+                            <p className="text-slate-600 max-w-2xl">Create a network for your family. You will be its owner and can add relatives, whether or not they use CHMS.</p>
+                        )}
+                        <CreateNetworkForm
+                            onError={showError}
+                            onCancel={groups.length ? () => setCreating(false) : null}
+                            onCreated={(created) => {
+                                setCreating(false);
+                                showSuccess(`“${created.familyName}” created. Start by adding your parents, spouse or children.`);
+                                setRootId(null);
+                                setSelectedId(null);
+                                loadGroups(created.id);
+                            }}
+                        />
+                    </section>
+                ) : (
+                    <>
+                        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
+                            <div className="flex-1 min-w-0">
+                                {groups.length > 1 ? (
+                                    <>
+                                        <label htmlFor="group-select" className="field-label">Family network</label>
+                                        <select id="group-select" className="field max-w-md" value={groupId ?? ''} onChange={(e) => selectGroup(e.target.value)}>
+                                            {groups.map((g) => (
+                                                <option key={g.id} value={g.id}>{g.familyName}{g.status === 'ARCHIVED' ? ' (archived)' : ''}</option>
                                             ))}
-                                        </div>
-                                    )}
-                                </div>
-
-                                {/* Relationship Selection */}
-                                {!selectedMember && searchResults.length > 0 && (
-                                    <p className="text-slate-600 flex items-center gap-2">
-                                        <span className="material-symbols-outlined text-xl text-electric-blue" aria-hidden="true">touch_app</span>
-                                        Select a person above to continue.
+                                        </select>
+                                    </>
+                                ) : (
+                                    <h2 className="text-2xl text-ink">{group?.familyName}</h2>
+                                )}
+                                {group && (
+                                    <p className="text-slate-600 mt-1">
+                                        {group.memberCount} {group.memberCount === 1 ? 'person' : 'people'} · you are {group.myAccessRole === 'OWNER' ? 'the owner' : `a ${group.myAccessRole.toLowerCase()}`}
+                                        {group.description ? ` · ${group.description}` : ''}
                                     </p>
                                 )}
-                                <div className={`space-y-4 ${selectedMember ? 'animate-fade-in-down' : 'hidden'}`}>
-                                    <h2 className="text-2xl text-ink flex items-center gap-2">
-                                        <span className="material-symbols-outlined text-electric-blue" aria-hidden="true">family_history</span>
-                                        Define Relationship
-                                    </h2>
-                                    <div className="space-y-6">
-                                        <Dropdown
-                                            value={relationship}
-                                            onChange={setRelationship}
-                                            label="Relationship"
-                                            placeholder="Select Relationship"
-                                            options={relationships}
-                                        />
-                                        <button
-                                            onClick={handleAddMember}
-                                            disabled={loading || !relationship}
-                                            className="btn btn-primary btn-lg w-full"
-                                        >
-                                            <span>{loading ? 'Adding...' : 'Connect Family Member'}</span>
-                                            {!loading && <span className="material-symbols-outlined text-xl" aria-hidden="true">person_add</span>}
-                                        </button>
-                                    </div>
-                                </div>
                             </div>
-
-                            {/* Right Column: List of Members */}
-                            <div className="space-y-4">
-                                <h2 className="text-2xl text-ink flex items-center gap-2">
-                                    <span className="material-symbols-outlined text-electric-blue" aria-hidden="true">groups</span>
-                                    Your Connections ({familyMembers.length})
-                                </h2>
-
-                                {familyMembers.length > 0 ? (
-                                    <div className="ruled border-y border-slate-200">
-                                        {familyMembers.map((member) => (
-                                            <div key={member.patientId} className="py-3.5 flex items-center justify-between gap-3">
-                                                <div className="flex items-center gap-4">
-                                                    <div className="w-11 h-11 shrink-0 bg-primary rounded-full flex items-center justify-center text-white font-display font-medium text-xl" aria-hidden="true">
-                                                        {member.details?.firstName?.[0] || '?'}
-                                                    </div>
-                                                    <div>
-                                                        <p className="font-bold text-ink">{member.details?.fullName || 'Patient no longer registered'}</p>
-                                                        <p className="text-sm text-slate-500 tabular-nums tracking-wide">{member.patientId}</p>
-                                                        <p className="chip !py-0 !px-2.5 mt-1 !text-sm">{member.relationship}</p>
-                                                    </div>
-                                                </div>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleRemoveMember(member.patientId)}
-                                                    className="w-10 h-10 shrink-0 rounded-lg flex items-center justify-center text-slate-500 hover:text-danger hover:bg-danger-soft transition-colors"
-                                                    aria-label={`Remove ${member.details?.fullName || 'family member'}`}
-                                                    title="Remove"
-                                                >
-                                                    <span className="material-symbols-outlined text-lg" aria-hidden="true">delete</span>
-                                                </button>
-                                            </div>
-                                        ))}
-                                    </div>
-                                ) : (
-                                    <div className="text-center py-12 bg-paper rounded-2xl border-2 border-dashed border-slate-300">
-                                        <span className="material-symbols-outlined text-5xl text-electric-blue/50 mb-2" aria-hidden="true">diversity_3</span>
-                                        <p className="font-display text-2xl font-semibold text-ink">No family members connected yet</p>
-                                        <p className="text-slate-600 mt-1 px-6">Search by name or patient ID to link a relative and build your family health history.</p>
-                                    </div>
+                            <div className="flex flex-wrap gap-2">
+                                {canEdit && <button type="button" className="btn btn-quiet" onClick={rename}>Rename</button>}
+                                {group?.myAccessRole === 'OWNER' && group.status === 'ACTIVE' && (
+                                    <button type="button" className="btn btn-quiet" onClick={archive}>Archive</button>
                                 )}
+                                <button type="button" className="btn btn-secondary" onClick={() => setCreating(true)}>
+                                    <span className="material-symbols-outlined text-xl" aria-hidden="true">add</span>New network
+                                </button>
                             </div>
                         </div>
-                    </div>
+
+                        {group?.status === 'ARCHIVED' && (
+                            <div className="notice notice-info mb-4" role="note">
+                                <span className="material-symbols-outlined text-lg" aria-hidden="true">inventory_2</span>
+                                This family network is archived and read-only.
+                            </div>
+                        )}
+
+                        {tree && (
+                            <>
+                                {rootId && rootId !== group?.myMemberId && (
+                                    <div className="flex items-center gap-3 mb-3 text-slate-700">
+                                        <span>Showing relations from <span className="font-bold">{nameOf(tree.rootMemberId)}</span>&apos;s point of view.</span>
+                                        <button type="button" className="btn btn-quiet !py-1" onClick={() => setRootId(null)}>Back to me</button>
+                                    </div>
+                                )}
+                                <Suspense fallback={<div className="h-[560px] rounded-2xl border border-slate-200 bg-paper flex items-center justify-center text-slate-500">Loading family tree…</div>}>
+                                    <FamilyTreeView tree={tree} selectedId={selectedId} onSelect={setSelectedId} />
+                                </Suspense>
+                            </>
+                        )}
+
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12 mt-10">
+                            <div className="space-y-6">
+                                {selected && (
+                                    <MemberPanel
+                                        key={selected.id}
+                                        member={selected}
+                                        node={nodeById.get(selected.id)}
+                                        myAccessRole={group?.status === 'ACTIVE' ? group?.myAccessRole : 'VIEWER'}
+                                        nameOf={nameOf}
+                                        onViewFrom={(id) => setRootId(id)}
+                                        onChanged={(message) => refresh(message)}
+                                        onError={showError}
+                                    />
+                                )}
+                                <section aria-labelledby="people-heading">
+                                    <h3 id="people-heading" className="text-xl text-ink flex items-center gap-2 mb-2">
+                                        <span className="material-symbols-outlined text-electric-blue" aria-hidden="true">groups</span>
+                                        People ({members.length})
+                                    </h3>
+                                    <ul className="ruled border-y border-slate-200">
+                                        {people.map((m) => {
+                                            const node = nodeById.get(m.id);
+                                            return (
+                                                <li key={m.id}>
+                                                    <button type="button" onClick={() => setSelectedId(m.id)} aria-pressed={m.id === selectedId}
+                                                        className={`w-full py-2.5 px-2 text-left flex items-center justify-between gap-3 transition-colors ${m.id === selectedId ? 'bg-accent' : 'hover:bg-paper'}`}>
+                                                        <span>
+                                                            <span className="font-bold text-ink">{m.displayName}</span>
+                                                            {m.isCurrentUser && <span className="text-slate-500"> (you)</span>}
+                                                            <span className="block text-sm text-slate-600">
+                                                                {node?.isRoot ? 'Tree centred here' : (node?.relationToRoot ?? 'Not connected yet')}
+                                                            </span>
+                                                        </span>
+                                                        {m.isRegisteredUser && (
+                                                            <span className="material-symbols-outlined text-electric-blue text-lg" title="Linked CHMS account" aria-label="Linked CHMS account">verified</span>
+                                                        )}
+                                                    </button>
+                                                </li>
+                                            );
+                                        })}
+                                    </ul>
+                                </section>
+                            </div>
+
+                            {canEdit && (
+                                <div>
+                                    <div className="tab-row mb-5" role="tablist" aria-label="Change the family network">
+                                        <button type="button" role="tab" className="tab-option" aria-selected={tab === 'add'} onClick={() => setTab('add')}>Add a person</button>
+                                        <button type="button" role="tab" className="tab-option" aria-selected={tab === 'connect'} onClick={() => setTab('connect')}>Connect two people</button>
+                                    </div>
+                                    {tab === 'add' ? (
+                                        <AddRelativeForm
+                                            groupId={groupId}
+                                            members={members}
+                                            storedEdges={storedEdges}
+                                            defaultAnchorId={selectedId ?? group?.myMemberId}
+                                            onError={showError}
+                                            onAdded={(result) => {
+                                                setSelectedId(result.member.id);
+                                                refresh(result.invitation
+                                                    ? `${result.member.displayName} was added and invited to link their account.`
+                                                    : `${result.member.displayName} was added to the family network.`);
+                                            }}
+                                        />
+                                    ) : (
+                                        <ConnectPeopleForm
+                                            groupId={groupId}
+                                            members={members}
+                                            onError={showError}
+                                            onConnected={() => refresh('Connection recorded.')}
+                                        />
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    </>
+                )}
+            </div>
         </PortalLayout>
     );
 }

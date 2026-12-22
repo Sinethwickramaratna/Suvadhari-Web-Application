@@ -1,6 +1,6 @@
-package com.suvadhari.backend.common.error;
+package com.suvadhari.adminapi.common.error;
 
-import com.suvadhari.backend.dto.response.ErrorResponse;
+import com.suvadhari.adminapi.dto.response.ErrorResponse;
 
 import java.util.LinkedHashMap;
 import java.util.Map;

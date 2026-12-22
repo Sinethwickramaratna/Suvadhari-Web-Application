@@ -11,10 +11,10 @@
     </parent>
 
     <groupId>com.suvadhari</groupId>
-    <artifactId>suvadhari-backend</artifactId>
+    <artifactId>admin-api</artifactId>
     <version>0.1.0-SNAPSHOT</version>
-    <name>suvadhari-backend</name>
-    <description>Suvadhari healthcare platform API (Spring Boot, PostgreSQL + MongoDB)</description>
+    <name>admin-api</name>
+    <description>Suvadhari admin_api microservice: users, registration, login and tokens (Spring Boot, PostgreSQL + MongoDB)</description>
 
     <properties>
         <java.version>17</java.version>
@@ -106,7 +106,7 @@
     </dependencies>
 
     <build>
-        <finalName>suvadhari-backend</finalName>
+        <finalName>admin-api</finalName>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>

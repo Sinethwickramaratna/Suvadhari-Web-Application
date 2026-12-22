@@ -1,0 +1,4 @@
+# Build output, logs and local secrets of every service under Backend/
+target/
+logs/
+.env

@@ -1,4 +1,4 @@
-package com.suvadhari.backend.service;
+package com.suvadhari.adminapi.service;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -11,27 +11,27 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import com.suvadhari.backend.common.error.ApiException;
-import com.suvadhari.backend.dto.response.ReferenceDataResponse;
-import com.suvadhari.backend.dto.response.ReferenceDataResponse.DistrictOption;
-import com.suvadhari.backend.dto.response.ReferenceDataResponse.Option;
-import com.suvadhari.backend.dto.response.ReferenceDataResponse.ProvinceOption;
-import com.suvadhari.backend.entity.postgresql.AllergyType;
-import com.suvadhari.backend.entity.postgresql.District;
-import com.suvadhari.backend.entity.postgresql.Hospital;
-import com.suvadhari.backend.entity.postgresql.MedicalConditionType;
-import com.suvadhari.backend.entity.postgresql.Province;
-import com.suvadhari.backend.model.BloodTypes;
-import com.suvadhari.backend.model.ProfileDetails;
-import com.suvadhari.backend.repository.AllergyTypeRepository;
-import com.suvadhari.backend.repository.DepartmentRepository;
-import com.suvadhari.backend.repository.DistrictRepository;
-import com.suvadhari.backend.repository.HospitalRepository;
-import com.suvadhari.backend.repository.HospitalRoleRepository;
-import com.suvadhari.backend.repository.MedicalConditionTypeRepository;
-import com.suvadhari.backend.repository.ProvinceRepository;
-import com.suvadhari.backend.repository.SpecialityRepository;
-import com.suvadhari.backend.service.PatientObservationService.NewEntry;
+import com.suvadhari.adminapi.common.error.ApiException;
+import com.suvadhari.adminapi.dto.response.ReferenceDataResponse;
+import com.suvadhari.adminapi.dto.response.ReferenceDataResponse.DistrictOption;
+import com.suvadhari.adminapi.dto.response.ReferenceDataResponse.Option;
+import com.suvadhari.adminapi.dto.response.ReferenceDataResponse.ProvinceOption;
+import com.suvadhari.adminapi.entity.postgresql.AllergyType;
+import com.suvadhari.adminapi.entity.postgresql.District;
+import com.suvadhari.adminapi.entity.postgresql.Hospital;
+import com.suvadhari.adminapi.entity.postgresql.MedicalConditionType;
+import com.suvadhari.adminapi.entity.postgresql.Province;
+import com.suvadhari.adminapi.model.BloodTypes;
+import com.suvadhari.adminapi.model.ProfileDetails;
+import com.suvadhari.adminapi.repository.AllergyTypeRepository;
+import com.suvadhari.adminapi.repository.DepartmentRepository;
+import com.suvadhari.adminapi.repository.DistrictRepository;
+import com.suvadhari.adminapi.repository.HospitalRepository;
+import com.suvadhari.adminapi.repository.HospitalRoleRepository;
+import com.suvadhari.adminapi.repository.MedicalConditionTypeRepository;
+import com.suvadhari.adminapi.repository.ProvinceRepository;
+import com.suvadhari.adminapi.repository.SpecialityRepository;
+import com.suvadhari.adminapi.service.PatientObservationService.NewEntry;
 
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -157,7 +157,7 @@ public class ReferenceDataService {
             case MEDICAL_CONDITION -> conditionNames.get(entry.typeId());
         };
         if (typeName == null) {
-            throw ApiException.badRequest(entry.kind() == com.suvadhari.backend.model.MedicalEntryKind.ALLERGY
+            throw ApiException.badRequest(entry.kind() == com.suvadhari.adminapi.model.MedicalEntryKind.ALLERGY
                     ? "Please choose a valid allergy type"
                     : "Please choose a valid medical condition type");
         }

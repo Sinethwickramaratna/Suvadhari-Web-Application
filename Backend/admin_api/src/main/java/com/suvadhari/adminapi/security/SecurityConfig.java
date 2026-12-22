@@ -1,9 +1,9 @@
-package com.suvadhari.backend.security;
+package com.suvadhari.adminapi.security;
 
 import java.util.List;
 
-import com.suvadhari.backend.config.AppProperties;
-import com.suvadhari.backend.service.TokenService;
+import com.suvadhari.adminapi.config.AppProperties;
+import com.suvadhari.adminapi.service.TokenService;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -20,6 +20,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
 import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -32,6 +33,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
  *   <li>Access tokens: {@code Authorization: Bearer <jwt>}, validated by the OAuth2 resource server.</li>
  *   <li>Refresh tokens: HttpOnly cookie, only sent to {@code /api/auth}, handled by {@code AuthController}.</li>
  *   <li>Roles come from the token's {@code role} claim and gate each area of the API.</li>
+ *   <li>{@code /internal/**}: other Suvadhari services (family_api), with the shared
+ *       {@code X-Internal-Api-Key}; user tokens are ignored there. Never routed by the public gateway.</li>
  * </ul>
  *
  * CSRF protection is off because no endpoint trusts the cookie for anything but
@@ -43,10 +46,14 @@ public class SecurityConfig {
 
     static final String AUTH_BASE = "/api/auth/";
     static final String CURRENT_USER = "/api/auth/me";
+    static final String INTERNAL_BASE = "/internal/";
 
     @Bean
-    SecurityFilterChain apiSecurity(HttpSecurity http, JsonSecurityErrorHandler errorHandler) throws Exception {
+    SecurityFilterChain apiSecurity(HttpSecurity http, JsonSecurityErrorHandler errorHandler, AppProperties properties)
+            throws Exception {
         http
+                .addFilterBefore(new InternalApiKeyFilter(properties.internal().apiKey()),
+                        BearerTokenAuthenticationFilter.class)
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())
                 .httpBasic(AbstractHttpConfigurer::disable)
@@ -59,6 +66,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/hospital/list", "/api/reference-data").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/health/**", "/error").permitAll()
+                        .requestMatchers("/internal/**").hasRole(InternalApiKeyFilter.ROLE)
                         .requestMatchers("/api/patient/**").hasRole("PATIENT")
                         .requestMatchers("/api/doctor/**").hasRole("DOCTOR")
                         .requestMatchers("/api/pharmacy/**").hasRole("PHARMACY")
@@ -78,13 +86,14 @@ public class SecurityConfig {
 
     /**
      * Public auth endpoints (login, refresh, register…) ignore any Authorization header,
-     * so a stale access token can never block signing in or refreshing.
+     * so a stale access token can never block signing in or refreshing. Internal endpoints
+     * authenticate with the service key only, so a user's token is ignored there too.
      */
     private static BearerTokenResolver bearerTokenResolver() {
         DefaultBearerTokenResolver delegate = new DefaultBearerTokenResolver();
         return request -> {
             String path = request.getRequestURI().substring(request.getContextPath().length());
-            if (path.startsWith(AUTH_BASE) && !path.equals(CURRENT_USER)) {
+            if ((path.startsWith(AUTH_BASE) && !path.equals(CURRENT_USER)) || path.startsWith(INTERNAL_BASE)) {
                 return null;
             }
             return delegate.resolve(request);

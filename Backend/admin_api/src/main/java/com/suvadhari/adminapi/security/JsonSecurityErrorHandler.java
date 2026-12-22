@@ -1,4 +1,4 @@
-package com.suvadhari.backend.security;
+package com.suvadhari.adminapi.security;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

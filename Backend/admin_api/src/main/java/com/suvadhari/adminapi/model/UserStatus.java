@@ -1,4 +1,4 @@
-package com.suvadhari.backend.model;
+package com.suvadhari.adminapi.model;
 
 /** users.user_status. Only ACTIVE accounts can sign in. */
 public enum UserStatus {

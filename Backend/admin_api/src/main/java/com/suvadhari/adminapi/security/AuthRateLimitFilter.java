@@ -1,4 +1,4 @@
-package com.suvadhari.backend.security;
+package com.suvadhari.adminapi.security;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import com.suvadhari.backend.config.AppProperties;
+import com.suvadhari.adminapi.config.AppProperties;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

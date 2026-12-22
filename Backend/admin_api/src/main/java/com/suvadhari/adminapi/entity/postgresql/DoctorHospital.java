@@ -1,9 +1,9 @@
-package com.suvadhari.backend.entity.postgresql;
+package com.suvadhari.adminapi.entity.postgresql;
 
 import java.time.LocalDate;
 import java.util.UUID;
 
-import com.suvadhari.backend.model.EmploymentStatus;
+import com.suvadhari.adminapi.model.EmploymentStatus;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
