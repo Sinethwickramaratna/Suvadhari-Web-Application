@@ -7,6 +7,10 @@ app:
   admin-api:
     base-url: http://localhost:1          # unused: UserDirectory is replaced in these tests
     internal-api-key: unused
+  notification-api:
+    base-url: http://localhost:1          # unused: NotificationSender is replaced in these tests
+    internal-api-key: unused
+    dispatch-enabled: false               # tests deliver the outbox explicitly
   family:
     max-members-per-group: 40
     max-owned-groups-per-user: 3

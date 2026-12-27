@@ -1,13 +1,14 @@
 import React, { useState, useRef, useEffect } from 'react';
 
-export default function DatePicker({ value, onChange, label }) {
+/** minYear: earliest year offered (default 1920, as on the registration page). */
+export default function DatePicker({ value, onChange, label, minYear = 1920 }) {
     const [isOpen, setIsOpen] = useState(false);
     const [view, setView] = useState('days'); // 'days', 'months', 'years'
     const [currentMonth, setCurrentMonth] = useState(value ? new Date(value) : new Date());
     const [yearInput, setYearInput] = useState(currentMonth.getFullYear().toString());
     const containerRef = useRef(null);
 
-    const years = Array.from({ length: new Date().getFullYear() - 1920 + 1 }, (_, i) => 1920 + i).reverse();
+    const years = Array.from({ length: new Date().getFullYear() - minYear + 1 }, (_, i) => minYear + i).reverse();
     const months = [
         'January', 'February', 'March', 'April', 'May', 'June',
         'July', 'August', 'September', 'October', 'November', 'December'

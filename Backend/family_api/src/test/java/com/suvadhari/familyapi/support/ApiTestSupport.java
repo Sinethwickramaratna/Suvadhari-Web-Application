@@ -60,6 +60,12 @@ public abstract class ApiTestSupport extends EmbeddedPostgresSupport {
         FakeUserDirectory fakeUserDirectory() {
             return new FakeUserDirectory();
         }
+
+        @Bean
+        @Primary
+        RecordingNotificationSender recordingNotificationSender() {
+            return new RecordingNotificationSender();
+        }
     }
 
     @Autowired protected MockMvc mvc;
@@ -67,6 +73,8 @@ public abstract class ApiTestSupport extends EmbeddedPostgresSupport {
     @Autowired protected JdbcTemplate jdbc;
     @Autowired protected FakeUserDirectory directory;
     @Autowired protected UserDirectory activeDirectory;
+    @Autowired protected RecordingNotificationSender notificationsSent;
+    @Autowired protected com.suvadhari.familyapi.notification.NotificationOutboxDispatcher notificationDispatcher;
 
     @Value("${app.jwt.secret}") private String jwtSecret;
     @Value("${app.internal.api-key}") protected String internalApiKey;
@@ -75,8 +83,9 @@ public abstract class ApiTestSupport extends EmbeddedPostgresSupport {
     void cleanDatabase() {
         // TRUNCATE also clears the append-only audit table (its trigger only blocks UPDATE / DELETE).
         jdbc.execute("TRUNCATE family_audit_events, family_invitations, family_relationships, family_members, "
-                + "family_groups CASCADE");
+                + "family_groups, notification_outbox CASCADE");
         directory.reset();
+        notificationsSent.reset();
     }
 
     // --- people and tokens ----------------------------------------------------------------------
@@ -182,6 +191,12 @@ public abstract class ApiTestSupport extends EmbeddedPostgresSupport {
 
     protected ResultActions relate(Patient as, UUID groupId, Map<String, Object> body) throws Exception {
         return postAs(as, body, "/api/family-groups/{id}/relationships", groupId);
+    }
+
+    /** Runs the outbox delivery once (the background job is off in tests); returns what reached notification_api. */
+    protected java.util.List<RecordingNotificationSender.Delivery> deliverNotifications() {
+        notificationDispatcher.dispatchDue();
+        return notificationsSent.delivered();
     }
 
     protected long auditCount(UUID groupId, String action) {

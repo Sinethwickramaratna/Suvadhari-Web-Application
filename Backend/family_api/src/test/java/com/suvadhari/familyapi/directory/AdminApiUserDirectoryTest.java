@@ -39,6 +39,8 @@ class AdminApiUserDirectoryTest {
                 new AppProperties.Cors(List.of("http://localhost")),
                 new AppProperties.Internal(null),
                 new AppProperties.AdminApi("http://admin-api", "the-key", Duration.ofSeconds(1), Duration.ofSeconds(1)),
+                new AppProperties.NotificationApi("http://notification-api", "k", Duration.ofSeconds(1), Duration.ofSeconds(1),
+                        false, Duration.ofSeconds(3), 3),
                 new AppProperties.Family(10, 1, Duration.ofDays(1), 4));
         RestClient.Builder builder = RestClient.builder();
         server = MockRestServiceServer.bindTo(builder).build();

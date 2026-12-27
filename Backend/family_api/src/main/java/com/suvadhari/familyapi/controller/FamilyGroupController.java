@@ -6,6 +6,7 @@ import java.util.UUID;
 import com.suvadhari.familyapi.dto.request.CreateFamilyGroupRequest;
 import com.suvadhari.familyapi.dto.request.UpdateFamilyGroupRequest;
 import com.suvadhari.familyapi.dto.response.FamilyGroupResponse;
+import com.suvadhari.familyapi.dto.response.MessageResponse;
 import com.suvadhari.familyapi.security.CurrentUser;
 import com.suvadhari.familyapi.service.FamilyGroupService;
 
@@ -34,7 +35,8 @@ import org.springframework.web.bind.annotation.RestController;
  * GET    /api/family-groups          networks the caller can open
  * GET    /api/family-groups/{id}
  * PUT    /api/family-groups/{id}     {familyName, description?}        owner / manager
- * DELETE /api/family-groups/{id}     archive (nothing is deleted)       owner
+ * POST   /api/family-groups/{id}/archive   archive (read-only)         owner
+ * DELETE /api/family-groups/{id}     delete (gone for everyone)          owner
  * </pre>
  */
 @RestController
@@ -69,8 +71,14 @@ public class FamilyGroupController {
         return groups.update(id, CurrentUser.from(jwt), request);
     }
 
-    @DeleteMapping("/{id}")
+    @PostMapping("/{id}/archive")
     public FamilyGroupResponse archive(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
         return groups.archive(id, CurrentUser.from(jwt));
+    }
+
+    @DeleteMapping("/{id}")
+    public MessageResponse delete(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+        groups.delete(id, CurrentUser.from(jwt));
+        return new MessageResponse("Family network deleted");
     }
 }

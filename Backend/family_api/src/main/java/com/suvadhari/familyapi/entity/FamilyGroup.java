@@ -33,6 +33,9 @@ public class FamilyGroup extends AuditedEntity {
     @Column(name = "archived_at")
     private Instant archivedAt;
 
+    @Column(name = "deleted_at")
+    private Instant deletedAt;
+
     protected FamilyGroup() {
     }
 
@@ -49,6 +52,16 @@ public class FamilyGroup extends AuditedEntity {
     public void rename(String familyName, String description) {
         this.familyName = familyName;
         this.description = description;
+    }
+
+    public boolean isDeleted() {
+        return status == FamilyGroupStatus.DELETED;
+    }
+
+    /** Soft delete: the network disappears for everyone; its rows stay for the audit history. */
+    public void delete(Instant at) {
+        this.status = FamilyGroupStatus.DELETED;
+        this.deletedAt = at;
     }
 
     public void archive(Instant at) {

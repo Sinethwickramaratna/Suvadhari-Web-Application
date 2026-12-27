@@ -1,12 +1,17 @@
-import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import PortalLayout from '../../components/PatientPortal/PortalLayout';
 import AddRelativeForm from '../../components/FamilyNetwork/AddRelativeForm';
 import ConnectPeopleForm from '../../components/FamilyNetwork/ConnectPeopleForm';
 import MemberPanel from '../../components/FamilyNetwork/MemberPanel';
 import InvitationsPanel from '../../components/FamilyNetwork/InvitationsPanel';
+import Dropdown from '../../components/Dropdown';
+import useConfirm from '../../components/useConfirm';
 import logger from '../../utils/logger';
 import { apiFetch } from '../../api/http';
-import { archiveGroup, createGroup, getTree, listGroups, listMembers, myInvitations, updateGroup } from '../../api/family';
+import { archiveGroup, createGroup, deleteGroup, getTree, listGroups, listMembers, removeMember, updateGroup } from '../../api/family';
+import { refreshInvitations, takeJoined, useFamilyInvitations } from '../../notifications/familyInvitations';
+import { refreshNotifications, useNotifications } from '../../notifications/store';
 import { useAuth } from '../../auth/AuthContext';
 
 // React Flow is only needed on this page: keep it out of the main bundle.
@@ -62,11 +67,20 @@ export default function FamilyMembers() {
     const [tree, setTree] = useState(null);
     const [members, setMembers] = useState([]);
     const [selectedId, setSelectedId] = useState(null);
-    const [invitations, setInvitations] = useState([]);
     const [creating, setCreating] = useState(false);
     const [tab, setTab] = useState('add');
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
+    const [confirm, confirmDialog] = useConfirm();
+    // Shared with the top-bar notifications menu: answering in either place updates both.
+    const { invitations, lastJoined } = useFamilyInvitations(user.id);
+    // A notification link like /family-members?group=<id> opens that network.
+    const [searchParams] = useSearchParams();
+    const wantedGroup = searchParams.get('group');
+    // New family notifications (e.g. "Nimal accepted your invitation") mean the network changed.
+    const { items: notifications, loaded: notificationsLoaded } = useNotifications(user.id);
+    const latestFamilyNotification = notifications.find((n) => n.category === 'FAMILY')?.id ?? null;
+    const seenFamilyNotification = useRef(undefined);
 
     const group = groups?.find((g) => g.id === groupId) ?? null;
     const canEdit = group?.status === 'ACTIVE' && (group.myAccessRole === 'OWNER' || group.myAccessRole === 'MANAGER');
@@ -103,9 +117,6 @@ export default function FamilyMembers() {
             setGroups((current) => current ?? []);
             failed('family networks')(err);
         }), [applyGroups, failed]);
-    const loadInvitations = useCallback(() => myInvitations()
-        .then(setInvitations)
-        .catch((err) => logger.error('FamilyNetwork', 'Could not load invitations', err)), []);
     const loadNetwork = useCallback(() => (groupId
         ? Promise.all([getTree(groupId, rootId), listMembers(groupId)]).then(applyNetwork).catch(failed('the family tree'))
         : Promise.resolve()), [groupId, rootId, applyNetwork, failed]);
@@ -114,21 +125,60 @@ export default function FamilyMembers() {
         apiFetch('/patient/dashboard')
             .then((data) => setHealthData(data.patient))
             .catch((err) => logger.error('FamilyNetwork', 'Error fetching health data', err));
+        return undefined;
+    }, [user.profileId]);
+
+    useEffect(() => {
         let active = true;
         listGroups()
-            .then((list) => active && applyGroups(list))
+            .then((list) => {
+                if (!active) return;
+                if (wantedGroup) {
+                    setRootId(null);
+                    setSelectedId(null);
+                    setCreating(false);
+                }
+                applyGroups(list, wantedGroup ?? undefined);
+            })
             .catch((err) => {
                 if (!active) return;
-                setGroups([]);
+                setGroups((current) => current ?? []);
                 failed('family networks')(err);
             });
-        myInvitations()
-            .then((list) => active && setInvitations(list))
-            .catch((err) => logger.error('FamilyNetwork', 'Could not load invitations', err));
         return () => {
             active = false;
         };
-    }, [user.profileId, applyGroups, failed]);
+    }, [user.profileId, wantedGroup, applyGroups, failed]);
+
+    // Someone answered an invitation, or invited this user: reload what is on screen.
+    useEffect(() => {
+        if (!notificationsLoaded) return;
+        if (seenFamilyNotification.current === undefined || latestFamilyNotification === seenFamilyNotification.current) {
+            seenFamilyNotification.current = latestFamilyNotification;
+            return;
+        }
+        seenFamilyNotification.current = latestFamilyNotification;
+        refreshInvitations();
+        listGroups().then((list) => applyGroups(list)).catch(failed('family networks'));
+        if (groupId) {
+            Promise.all([getTree(groupId, rootId), listMembers(groupId)]).then(applyNetwork).catch(failed('the family tree'));
+        }
+    }, [latestFamilyNotification, notificationsLoaded, groupId, rootId, applyGroups, applyNetwork, failed]);
+
+    // An invitation was accepted (here or from the notifications menu): open that network.
+    useEffect(() => {
+        if (!lastJoined) return;
+        const joined = takeJoined();
+        if (!joined) return; // already handled (StrictMode runs effects twice in development)
+        listGroups()
+            .then((list) => {
+                setRootId(null);
+                setSelectedId(null);
+                setCreating(false);
+                applyGroups(list, joined.groupId);
+            })
+            .catch(failed('family networks'));
+    }, [lastJoined, applyGroups, failed]);
 
     // Load the selected network; a slower earlier response never overwrites a newer selection.
     useEffect(() => {
@@ -144,8 +194,26 @@ export default function FamilyMembers() {
 
     const refresh = useCallback(async (message) => {
         if (message) showSuccess(message);
-        await Promise.all([loadNetwork(), loadGroups(), loadInvitations()]);
-    }, [loadNetwork, loadGroups, loadInvitations, showSuccess]);
+        await Promise.all([loadNetwork(), loadGroups(), refreshInvitations()]);
+    }, [loadNetwork, loadGroups, showSuccess]);
+
+    // The Refresh button: reload everything on the page, including the open person's connections.
+    const [refreshing, setRefreshing] = useState(false);
+    const [refreshedAt, setRefreshedAt] = useState(null);
+    const [panelVersion, setPanelVersion] = useState(0);
+    const refreshAll = async () => {
+        if (refreshing) return;
+        setRefreshing(true);
+        setError('');
+        setSuccess('');
+        try {
+            await Promise.all([loadNetwork(), loadGroups(), refreshInvitations(), refreshNotifications()]);
+            setPanelVersion((v) => v + 1);
+            setRefreshedAt(new Date());
+        } finally {
+            setRefreshing(false);
+        }
+    };
 
     const selectGroup = (id) => {
         setGroupId(id);
@@ -166,8 +234,14 @@ export default function FamilyMembers() {
     const selected = members.find((m) => m.id === selectedId) ?? null;
 
     const rename = async () => {
-        const name = window.prompt('New name for this family network', group.familyName);
-        if (!name || !name.trim() || name.trim() === group.familyName) return;
+        const name = await confirm({
+            title: 'Rename family network',
+            tone: 'primary',
+            icon: 'edit',
+            confirmLabel: 'Save name',
+            input: { label: 'Family network name', defaultValue: group.familyName, maxLength: 150 },
+        });
+        if (!name || name === group.familyName) return;
         try {
             await updateGroup(group.id, { familyName: name.trim() });
             refresh('Family network renamed.');
@@ -176,8 +250,57 @@ export default function FamilyMembers() {
         }
     };
 
+    /** After the network went away for this user (deleted or left): show the next one. */
+    const leaveView = async (message) => {
+        setRootId(null);
+        setSelectedId(null);
+        showSuccess(message);
+        await Promise.all([loadGroups(), refreshInvitations()]);
+    };
+
+    const remove = async () => {
+        const ok = await confirm({
+            title: `Delete “${group.familyName}”?`,
+            message: 'The network and its family tree disappear for everyone in it, and pending invitations are withdrawn. '
+                + 'Linked members are told. No CHMS account or medical record is deleted. This cannot be undone.',
+            confirmLabel: 'Delete network',
+            icon: 'delete_forever',
+            input: { label: 'Type the network’s name to confirm', match: group.familyName, maxLength: 150 },
+        });
+        if (!ok) return;
+        try {
+            await deleteGroup(group.id);
+            await leaveView(`“${group.familyName}” was deleted.`);
+        } catch (err) {
+            showError(err.message);
+        }
+    };
+
+    const leave = async () => {
+        const ok = await confirm({
+            title: `Leave “${group.familyName}”?`,
+            message: 'The network disappears from your list and your account is unlinked from it. You stay in the tree as a person, '
+                + 'and the network carries on for everyone else. You can be invited again later.',
+            confirmLabel: 'Leave network',
+            icon: 'logout',
+        });
+        if (!ok) return;
+        try {
+            await removeMember(group.myMemberId);
+            await leaveView(`You left “${group.familyName}”.`);
+        } catch (err) {
+            showError(err.message);
+        }
+    };
+
     const archive = async () => {
-        if (!window.confirm(`Archive “${group.familyName}”? It becomes read-only and pending invitations are withdrawn. Nothing is deleted.`)) return;
+        const ok = await confirm({
+            title: `Archive “${group.familyName}”?`,
+            message: 'The network becomes read-only and its pending invitations are withdrawn. Nothing is deleted, and nobody loses their CHMS account.',
+            confirmLabel: 'Archive network',
+            icon: 'inventory_2',
+        });
+        if (!ok) return;
         try {
             await archiveGroup(group.id);
             refresh('Family network archived.');
@@ -190,7 +313,23 @@ export default function FamilyMembers() {
         <PortalLayout user={user} healthData={healthData}>
             <div className="panel p-5 sm:p-8 md:p-10">
                 <div className="mb-8 pb-6 border-b-2 border-ink">
-                    <h1 className="text-3xl sm:text-4xl lg:text-[2.75rem] text-ink mb-2">Family Network</h1>
+                    <div className="flex items-start justify-between gap-4 mb-2">
+                        <h1 className="text-3xl sm:text-4xl lg:text-[2.75rem] text-ink">Family Network</h1>
+                        <button
+                            type="button"
+                            className="btn btn-secondary shrink-0 !min-h-0 !py-2 !px-4"
+                            onClick={refreshAll}
+                            disabled={refreshing}
+                            aria-busy={refreshing}
+                            title={refreshedAt ? `Last refreshed at ${refreshedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'Reload the family network'}
+                        >
+                            <span className={`material-symbols-outlined text-xl ${refreshing ? 'motion-safe:animate-spin' : ''}`} aria-hidden="true">refresh</span>
+                            <span>{refreshing ? 'Refreshing…' : 'Refresh'}</span>
+                        </button>
+                    </div>
+                    <p className="sr-only" role="status" aria-live="polite">
+                        {refreshedAt && !refreshing ? `Family network refreshed at ${refreshedAt.toLocaleTimeString()}` : ''}
+                    </p>
                     <p className="text-slate-600 text-lg">Build your family tree. Add the people closest to you and we work out the wider family: grandparents, aunts and uncles, cousins and more.</p>
                     <div className="mt-5 notice notice-info" role="note">
                         <span className="material-symbols-outlined text-lg" aria-hidden="true">lock</span>
@@ -213,15 +352,7 @@ export default function FamilyMembers() {
                 <InvitationsPanel
                     invitations={invitations}
                     onError={showError}
-                    onAnswered={({ message, groupId: joined }) => {
-                        showSuccess(message);
-                        loadInvitations();
-                        if (joined) {
-                            setRootId(null);
-                            setSelectedId(null);
-                        }
-                        loadGroups(joined);
-                    }}
+                    onAnswered={showSuccess}
                 />
 
                 {groups === null ? (
@@ -253,12 +384,17 @@ export default function FamilyMembers() {
                             <div className="flex-1 min-w-0">
                                 {groups.length > 1 ? (
                                     <>
-                                        <label htmlFor="group-select" className="field-label">Family network</label>
-                                        <select id="group-select" className="field max-w-md" value={groupId ?? ''} onChange={(e) => selectGroup(e.target.value)}>
-                                            {groups.map((g) => (
-                                                <option key={g.id} value={g.id}>{g.familyName}{g.status === 'ARCHIVED' ? ' (archived)' : ''}</option>
-                                            ))}
-                                        </select>
+                                        <div className="max-w-md">
+                                            <Dropdown
+                                                label="Family network"
+                                                value={groupId ?? ''}
+                                                onChange={selectGroup}
+                                                options={groups.map((g) => ({
+                                                    value: g.id,
+                                                    label: `${g.familyName}${g.status === 'ARCHIVED' ? ' (archived)' : ''}`,
+                                                }))}
+                                            />
+                                        </div>
                                     </>
                                 ) : (
                                     <h2 className="text-2xl text-ink">{group?.familyName}</h2>
@@ -274,6 +410,16 @@ export default function FamilyMembers() {
                                 {canEdit && <button type="button" className="btn btn-quiet" onClick={rename}>Rename</button>}
                                 {group?.myAccessRole === 'OWNER' && group.status === 'ACTIVE' && (
                                     <button type="button" className="btn btn-quiet" onClick={archive}>Archive</button>
+                                )}
+                                {group?.myAccessRole === 'OWNER' && (
+                                    <button type="button" className="btn btn-quiet !text-danger hover:!bg-danger-soft" onClick={remove}>
+                                        <span className="material-symbols-outlined text-xl" aria-hidden="true">delete</span>Delete
+                                    </button>
+                                )}
+                                {group && group.myAccessRole !== 'OWNER' && (
+                                    <button type="button" className="btn btn-quiet" onClick={leave}>
+                                        <span className="material-symbols-outlined text-xl" aria-hidden="true">logout</span>Leave network
+                                    </button>
                                 )}
                                 <button type="button" className="btn btn-secondary" onClick={() => setCreating(true)}>
                                     <span className="material-symbols-outlined text-xl" aria-hidden="true">add</span>New network
@@ -306,7 +452,7 @@ export default function FamilyMembers() {
                             <div className="space-y-6">
                                 {selected && (
                                     <MemberPanel
-                                        key={selected.id}
+                                        key={`${selected.id}:${panelVersion}`}
                                         member={selected}
                                         node={nodeById.get(selected.id)}
                                         myAccessRole={group?.status === 'ACTIVE' ? group?.myAccessRole : 'VIEWER'}
@@ -380,6 +526,7 @@ export default function FamilyMembers() {
                     </>
                 )}
             </div>
+            {confirmDialog}
         </PortalLayout>
     );
 }

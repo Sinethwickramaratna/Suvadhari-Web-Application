@@ -2,6 +2,7 @@ package com.suvadhari.adminapi.controller;
 
 import com.suvadhari.adminapi.auth.RefreshTokenCookies;
 import com.suvadhari.adminapi.common.error.ApiException;
+import com.suvadhari.adminapi.dto.request.ChangeRegistrationEmailRequest;
 import com.suvadhari.adminapi.dto.request.ForgotPasswordRequest;
 import com.suvadhari.adminapi.dto.request.LoginRequest;
 import com.suvadhari.adminapi.dto.request.RegisterRequest;
@@ -45,6 +46,7 @@ import org.springframework.web.bind.annotation.RestController;
  * GET  /api/auth/me                    (Bearer)                           -> current user
  * POST /api/auth/register              sign-up form                       -> 202, code e-mailed
  * POST /api/auth/register/verify       {email, code}                      -> 201, account created
+ * POST /api/auth/register/change-email {registrationId, newEmail}         -> new code e-mailed, old one void
  * POST /api/auth/password/forgot       {email}
  * POST /api/auth/password/verify-code  {email, code}
  * POST /api/auth/password/reset        {email, code, newPassword}
@@ -104,9 +106,19 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<RegistrationStartedResponse> register(@Valid @RequestBody RegisterRequest request) {
-        String email = registrationService.register(request);
+        RegistrationService.StartedRegistration started = registrationService.register(request);
         return ResponseEntity.status(HttpStatus.ACCEPTED)
-                .body(new RegistrationStartedResponse("Verification code sent to your email", email));
+                .body(new RegistrationStartedResponse("Verification code sent to your email",
+                        started.email(), started.registrationId()));
+    }
+
+    @PostMapping("/register/change-email")
+    public RegistrationStartedResponse changeRegistrationEmail(
+            @Valid @RequestBody ChangeRegistrationEmailRequest request) {
+        RegistrationService.StartedRegistration started =
+                registrationService.changeEmail(request.registrationId(), request.newEmail());
+        return new RegistrationStartedResponse("Verification code sent to your new email",
+                started.email(), started.registrationId());
     }
 
     @PostMapping("/register/verify")

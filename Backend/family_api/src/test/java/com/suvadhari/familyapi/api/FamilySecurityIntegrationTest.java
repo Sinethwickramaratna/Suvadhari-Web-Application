@@ -75,6 +75,7 @@ class FamilySecurityIntegrationTest extends ApiTestSupport {
         putAs(stranger, Map.of("firstName", "Changed"), "/api/family-members/{id}", father).andExpect(status().isNotFound());
         deleteAs(stranger, "/api/family-members/{id}", father).andExpect(status().isNotFound());
         deleteAs(stranger, "/api/family-groups/{id}", group).andExpect(status().isNotFound());
+        postAs(stranger, null, "/api/family-groups/{id}/archive", group).andExpect(status().isNotFound());
         String relationshipId = read(getAs(kasun, "/api/family-groups/{id}/relationships", group), "$[0].id");
         deleteAs(stranger, "/api/family-relationships/{id}", relationshipId).andExpect(status().isNotFound());
         postAs(stranger, Map.of("familyMemberId", father, "patientId", stranger.patientId()), "/api/family-invitations")

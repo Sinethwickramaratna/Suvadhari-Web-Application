@@ -4,6 +4,7 @@ import logger from '../../utils/logger';
 import { apiFetch } from '../../api/http';
 import { useAuth } from '../../auth/AuthContext';
 import PortalLayout from '../../components/PatientPortal/PortalLayout';
+import NotificationsCard from '../../components/Notifications/NotificationsCard';
 
 // Full class names so Tailwind can detect them at build time
 const CARD_COLORS = {
@@ -202,50 +203,7 @@ const PatientDashboard = () => {
 
                         {/* Right Column */}
                         <div className="space-y-8">
-                            <div className="panel p-5 sm:p-7">
-                                <h2 className="text-2xl text-ink mb-4 flex items-center gap-2">
-                                    <span className="material-symbols-outlined text-electric-blue" aria-hidden="true">notifications_active</span>
-                                    Notifications
-                                </h2>
-                                <div className="ruled">
-                                    <div className="flex gap-4 pb-5">
-                                        <div className="w-10 h-10 shrink-0 rounded-full bg-amber-100 flex items-center justify-center">
-                                            <span className="material-symbols-outlined text-amber-800" aria-hidden="true">person_add</span>
-                                        </div>
-                                        <div>
-                                            <p className="font-bold text-ink">Dr. Kamal Perera requested access</p>
-                                            <p className="text-[0.9375rem] text-slate-600 mt-0.5">Requested access to your latest HbA1c lab reports.</p>
-                                            <div className="flex gap-2 mt-3">
-                                                <button type="button" className="btn btn-primary !min-h-0 !py-2 !px-4 text-sm">Approve</button>
-                                                <button type="button" className="btn btn-secondary !min-h-0 !py-2 !px-4 text-sm">Deny</button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div className="flex gap-4 py-5 last:pb-0">
-                                        <div className="w-10 h-10 shrink-0 rounded-full bg-accent flex items-center justify-center">
-                                            <span className="material-symbols-outlined text-electric-blue" aria-hidden="true">verified</span>
-                                        </div>
-                                        <div>
-                                            <p className="font-bold text-ink">Approval successful</p>
-                                            <p className="text-[0.9375rem] text-slate-600 mt-0.5">Dr. Nirmal Jayasundara authorized to view your profile.</p>
-                                            <span className="text-sm text-slate-500 mt-1 block">2 hours ago</span>
-                                        </div>
-                                    </div>
-                                    <div className="flex gap-4 py-5 last:pb-0">
-                                        <div className="w-10 h-10 shrink-0 rounded-full bg-accent flex items-center justify-center">
-                                            <span className="material-symbols-outlined text-electric-blue" aria-hidden="true">medication_liquid</span>
-                                        </div>
-                                        <div>
-                                            <p className="font-bold text-ink">Prescription Ready</p>
-                                            <p className="text-[0.9375rem] text-slate-600 mt-0.5">Metformin 500mg ready at City Pharmacy.</p>
-                                            <span className="text-sm text-slate-500 mt-1 block">Yesterday</span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <button type="button" className="btn btn-quiet w-full mt-6 !text-slate-600 hover:!text-ink">
-                                    Clear History
-                                </button>
-                            </div>
+                            <NotificationsCard userId={user.id} />
                         </div>
                     </div>
         </PortalLayout>

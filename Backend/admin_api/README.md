@@ -113,7 +113,7 @@ Tests: `mvn test`. They use an embedded PostgreSQL and mock the MongoDB services
 
 | Method | Path | Access |
 |---|---|---|
-| POST | `/api/auth/register`, `/api/auth/register/verify` | public |
+| POST | `/api/auth/register`, `/api/auth/register/verify`, `/api/auth/register/change-email` | public |
 | POST | `/api/auth/login`, `/api/auth/refresh`, `/api/auth/logout` | public |
 | POST | `/api/auth/password/forgot`, `/password/verify-code`, `/password/reset` | public |
 | GET | `/api/auth/me` | signed in |

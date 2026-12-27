@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { createRelationship, PARENTAGE_TYPES, RELATIONS, relationKind, UNION_STATUSES } from '../../api/family';
+import Dropdown from '../Dropdown';
+import DateField from './DateField';
 
 /** Connects two people who are already in the network: "A is the {relation} of B". */
 export default function ConnectPeopleForm({ groupId, members, onConnected, onError }) {
@@ -43,53 +45,29 @@ export default function ConnectPeopleForm({ groupId, members, onConnected, onErr
         }
     };
 
-    const personSelect = (id, value, onChange, label) => (
-        <div>
-            <label htmlFor={id} className="field-label">{label}</label>
-            <select id={id} className="field" value={value} onChange={(e) => onChange(e.target.value)} required>
-                <option value="">Choose a person</option>
-                {members.map((m) => <option key={m.id} value={m.id}>{m.displayName}{m.isCurrentUser ? ' (you)' : ''}</option>)}
-            </select>
-        </div>
+    const people = members.map((m) => ({ value: m.id, label: `${m.displayName}${m.isCurrentUser ? ' (you)' : ''}` }));
+    const personSelect = (value, onChange, label) => (
+        <Dropdown label={label} value={value} onChange={onChange} placeholder="Choose a person" searchable={people.length > 8} options={people} />
     );
 
     return (
         <form onSubmit={submit} className="space-y-4">
             <p className="text-slate-600">Record a connection between two people already in the network, for example a second parent or a former marriage.</p>
-            {personSelect('cp-a', a, setA, 'Person')}
-            <div>
-                <label htmlFor="cp-relation" className="field-label">is the…</label>
-                <select id="cp-relation" className="field" value={relation} onChange={(e) => setRelation(e.target.value)}>
-                    {RELATIONS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
-                </select>
-            </div>
-            {personSelect('cp-b', b, setB, 'of')}
+            {personSelect(a, setA, 'Person')}
+            <Dropdown label="is the…" value={relation} onChange={setRelation} options={RELATIONS.map((r) => ({ value: r.value, label: r.label }))} />
+            {personSelect(b, setB, 'of')}
 
             {(kind === 'parent' || kind === 'child') && (
-                <div>
-                    <label htmlFor="cp-parentage" className="field-label">Type of parentage</label>
-                    <select id="cp-parentage" className="field" value={parentageType} onChange={(e) => setParentageType(e.target.value)}>
-                        {PARENTAGE_TYPES.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
-                    </select>
-                </div>
+                <Dropdown label="Type of parentage" value={parentageType} onChange={setParentageType} options={PARENTAGE_TYPES} />
             )}
             {kind === 'spouse' && (
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div>
-                        <label htmlFor="cp-union" className="field-label">Status</label>
-                        <select id="cp-union" className="field" value={unionStatus} onChange={(e) => setUnionStatus(e.target.value)}>
-                            {UNION_STATUSES.map((u) => <option key={u.value} value={u.value}>{u.label}</option>)}
-                        </select>
+                <>
+                    <Dropdown label="Status" value={unionStatus} onChange={setUnionStatus} options={UNION_STATUSES} />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <DateField label="From (optional)" value={effectiveFrom} onChange={setEffectiveFrom} />
+                        <DateField label="Until (optional)" value={effectiveTo} onChange={setEffectiveTo} />
                     </div>
-                    <div>
-                        <label htmlFor="cp-from" className="field-label">From <span className="field-hint">(optional)</span></label>
-                        <input id="cp-from" type="date" className="field" value={effectiveFrom} onChange={(e) => setEffectiveFrom(e.target.value)} />
-                    </div>
-                    <div>
-                        <label htmlFor="cp-to" className="field-label">Until <span className="field-hint">(optional)</span></label>
-                        <input id="cp-to" type="date" className="field" value={effectiveTo} onChange={(e) => setEffectiveTo(e.target.value)} />
-                    </div>
-                </div>
+                </>
             )}
             <button type="submit" className="btn btn-secondary w-full" disabled={saving}>
                 <span className="material-symbols-outlined text-xl" aria-hidden="true">link</span>

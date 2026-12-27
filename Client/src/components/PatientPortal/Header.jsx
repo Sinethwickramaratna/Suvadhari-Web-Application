@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import logger from '../../utils/logger';
 import { useAuth } from '../../auth/AuthContext';
+import NotificationsMenu from './NotificationsMenu';
 
 const iconBtn = 'w-10 h-10 shrink-0 flex items-center justify-center rounded-lg text-slate-600 hover:bg-accent hover:text-electric-blue transition-all duration-300 hover:-translate-y-0.5';
 
@@ -44,13 +45,7 @@ const Header = ({ user, healthData, onMenuClick, menuOpen = false }) => {
             </div>
 
             <div className="flex items-center gap-2 sm:gap-3 ml-auto">
-                <button type="button" className={`${iconBtn} relative`} aria-label="Notifications (new)">
-                    <span className="material-symbols-outlined" aria-hidden="true">notifications</span>
-                    <span className="absolute top-2 right-2 flex w-2.5 h-2.5" aria-hidden="true">
-                        <span className="absolute inset-0 rounded-full bg-primary opacity-60 animate-ping"></span>
-                        <span className="relative w-2.5 h-2.5 rounded-full bg-primary border-2 border-white"></span>
-                    </span>
-                </button>
+                <NotificationsMenu userId={user?.id} />
                 <button type="button" className={`${iconBtn} hidden sm:flex`} aria-label="Messages">
                     <span className="material-symbols-outlined" aria-hidden="true">chat</span>
                 </button>

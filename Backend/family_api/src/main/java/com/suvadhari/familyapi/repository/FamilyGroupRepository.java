@@ -27,23 +27,24 @@ public interface FamilyGroupRepository extends JpaRepository<FamilyGroup, UUID> 
     @Query("select g from FamilyGroup g where g.id = :id")
     Optional<FamilyGroup> lockById(@Param("id") UUID id);
 
-    /** Networks the user is a linked member of. Archived ones are only listed for their owner. */
+    /** Networks the user is a linked member of. Archived ones are only listed for their owner; deleted ones never. */
     @Query("""
             select new com.suvadhari.familyapi.repository.GroupMembership(g, m.id, m.accessRole)
               from FamilyMember m
               join FamilyGroup g on g.id = m.familyGroupId
              where m.userId = :userId
                and m.status = :activeMember
-               and (g.status = :activeGroup or m.accessRole = :owner)
+               and (g.status = :activeGroup or (g.status = :archivedGroup and m.accessRole = :owner))
              order by g.createdAt
             """)
     List<GroupMembership> findMemberships(@Param("userId") UUID userId,
                                           @Param("activeMember") MemberStatus activeMember,
                                           @Param("activeGroup") FamilyGroupStatus activeGroup,
+                                          @Param("archivedGroup") FamilyGroupStatus archivedGroup,
                                           @Param("owner") AccessRole owner);
 
     default List<GroupMembership> findMemberships(UUID userId) {
-        return findMemberships(userId, MemberStatus.ACTIVE, FamilyGroupStatus.ACTIVE, AccessRole.OWNER);
+        return findMemberships(userId, MemberStatus.ACTIVE, FamilyGroupStatus.ACTIVE, FamilyGroupStatus.ARCHIVED, AccessRole.OWNER);
     }
 
     @Query("""

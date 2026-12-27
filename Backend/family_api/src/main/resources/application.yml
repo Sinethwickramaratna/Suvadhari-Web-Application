@@ -74,6 +74,17 @@ app:
     internal-api-key: ${ADMIN_API_INTERNAL_API_KEY:}
     connect-timeout: 2s
     read-timeout: 4s
+  notification-api:
+    # notification_api's base URL and its INTERNAL_API_KEY, for delivering notifications.
+    base-url: ${NOTIFICATION_API_INTERNAL_URL:http://localhost:5002}
+    internal-api-key: ${NOTIFICATION_API_INTERNAL_API_KEY:}
+    connect-timeout: 2s
+    read-timeout: 4s
+    # Deliver the outbox in the background (off in tests, which deliver it explicitly).
+    dispatch-enabled: true
+    dispatch-interval: 3s
+    # After this many failed attempts (backing off up to 1 hour apart) a notification is given up on.
+    max-attempts: 30
   family:
     max-members-per-group: ${FAMILY_MAX_MEMBERS_PER_GROUP:250}
     max-owned-groups-per-user: ${FAMILY_MAX_OWNED_GROUPS:10}

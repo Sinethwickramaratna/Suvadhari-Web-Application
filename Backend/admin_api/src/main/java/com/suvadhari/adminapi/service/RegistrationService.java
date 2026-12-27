@@ -129,8 +129,11 @@ public class RegistrationService {
     // Step 1
     // ---------------------------------------------------------------------------------
 
-    /** Returns the normalised e-mail the code was sent to. */
-    public String register(RegisterRequest request) {
+    /** A sign-up waiting for its code. The id is a secret known only to the person signing up. */
+    public record StartedRegistration(UUID registrationId, String email) {
+    }
+
+    public StartedRegistration register(RegisterRequest request) {
         String username = AccountRules.normalizeUsername(request.username());
         String email = AccountRules.normalizeEmail(request.email());
         ProfileDetails details = toProfileDetails(request);
@@ -141,16 +144,49 @@ public class RegistrationService {
         String passwordHash = passwordEncoder.encode(request.password());
         String profileJson = json.writeValueAsString(details);
 
+        PendingRegistration pending = new PendingRegistration(username, email, passwordHash, request.role(), profileJson,
+                clock.instant().plus(properties.verification().pendingRegistrationTtl()));
         String code = inTransaction(() -> {
             pendingRegistrations.deleteByEmail(email);
-            pendingRegistrations.save(new PendingRegistration(username, email, passwordHash, request.role(), profileJson,
-                    clock.instant().plus(properties.verification().pendingRegistrationTtl())));
+            pendingRegistrations.save(pending);
             return codes.issue(email, VerificationPurpose.REGISTRATION, properties.verification().registrationCodeTtl());
         });
 
         mail.sendRegistrationCode(email, details.firstName(), request.role().displayName(), code);
         log.info("Registration started for {} as {}", username, request.role());
-        return email;
+        return new StartedRegistration(pending.getId(), email);
+    }
+
+    /**
+     * Corrects the e-mail of a sign-up that is not verified yet and sends a new code there; the old
+     * code stops working. Looked up by registration id, not by e-mail: otherwise anyone who knows the
+     * address could redirect someone else's sign-up to themselves.
+     */
+    public StartedRegistration changeEmail(UUID registrationId, String rawNewEmail) {
+        String newEmail = AccountRules.normalizeEmail(rawNewEmail);
+        return inTransaction(() -> {
+            PendingRegistration pending = pendingRegistrations.findById(registrationId)
+                    .filter(p -> p.getExpiresAt().isAfter(clock.instant()))
+                    .orElseThrow(() -> ApiException.badRequest("Your registration has expired. Please register again."));
+            ensureAvailable(pending.getUsername(), newEmail);
+
+            String oldEmail = pending.getEmail();
+            if (!oldEmail.equals(newEmail)) {
+                pendingRegistrations.deleteByEmail(newEmail); // same rule as register: the latest sign-up wins
+                codes.consume(oldEmail, VerificationPurpose.REGISTRATION);
+            }
+            pending.changeEmail(newEmail,
+                    clock.instant().plus(properties.verification().pendingRegistrationTtl()));
+            pendingRegistrations.saveAndFlush(pending);
+            String code = codes.issue(newEmail, VerificationPurpose.REGISTRATION,
+                    properties.verification().registrationCodeTtl());
+
+            // Inside the transaction on purpose: if the e-mail can't be sent, the old address and code stay valid.
+            ProfileDetails details = json.readValue(pending.getProfileData(), ProfileDetails.class);
+            mail.sendRegistrationCode(newEmail, details.firstName(), pending.getRole().displayName(), code);
+            log.info("Registration e-mail changed for {}", pending.getUsername());
+            return new StartedRegistration(pending.getId(), newEmail);
+        });
     }
 
     // ---------------------------------------------------------------------------------

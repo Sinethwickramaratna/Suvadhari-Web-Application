@@ -22,6 +22,7 @@ public record AppProperties(
         @Valid @NotNull Cors cors,
         @Valid @NotNull Internal internal,
         @Valid @NotNull AdminApi adminApi,
+        @Valid @NotNull NotificationApi notificationApi,
         @Valid @NotNull Family family) {
 
     /** Verification only: the tokens are minted by admin_api with the same secret and issuer. */
@@ -49,6 +50,20 @@ public record AppProperties(
             String internalApiKey,
             @NotNull Duration connectTimeout,
             @NotNull Duration readTimeout) {
+    }
+
+    /**
+     * notification_api, which shows notifications to users. family_api writes each notification to its
+     * outbox in the same transaction as the change, and a background job delivers it (with retries).
+     */
+    public record NotificationApi(
+            @NotBlank String baseUrl,
+            String internalApiKey,
+            @NotNull Duration connectTimeout,
+            @NotNull Duration readTimeout,
+            boolean dispatchEnabled,
+            @NotNull Duration dispatchInterval,
+            @Min(1) int maxAttempts) {
     }
 
     public record Family(

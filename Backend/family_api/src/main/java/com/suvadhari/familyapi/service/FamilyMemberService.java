@@ -24,6 +24,8 @@ import com.suvadhari.familyapi.entity.FamilyMember;
 import com.suvadhari.familyapi.entity.FamilyRelationship;
 import com.suvadhari.familyapi.mapper.FamilyMapper;
 import com.suvadhari.familyapi.model.AccessRole;
+import com.suvadhari.familyapi.notification.FamilyNotification;
+import com.suvadhari.familyapi.notification.NotificationOutbox;
 import com.suvadhari.familyapi.model.FamilyRelation;
 import com.suvadhari.familyapi.model.Gender;
 import com.suvadhari.familyapi.model.MemberStatus;
@@ -58,13 +60,15 @@ public class FamilyMemberService {
     private final MemberProfileService profiles;
     private final RelationshipRules rules;
     private final FamilyAuditService audit;
+    private final NotificationOutbox notifications;
     private final Clock clock;
     private final int maxMembers;
 
     public FamilyMemberService(FamilyAccessService access, FamilyMemberRepository members,
                                FamilyRelationshipRepository relationships, FamilyRelationshipService relationshipService,
                                FamilyInvitationService invitationService, MemberProfileService profiles,
-                               RelationshipRules rules, FamilyAuditService audit, Clock clock, AppProperties properties) {
+                               RelationshipRules rules, FamilyAuditService audit, NotificationOutbox notifications,
+                               Clock clock, AppProperties properties) {
         this.access = access;
         this.members = members;
         this.relationships = relationships;
@@ -73,6 +77,7 @@ public class FamilyMemberService {
         this.profiles = profiles;
         this.rules = rules;
         this.audit = audit;
+        this.notifications = notifications;
         this.clock = clock;
         this.maxMembers = properties.family().maxMembersPerGroup();
     }
@@ -326,6 +331,7 @@ public class FamilyMemberService {
             throw ApiException.forbidden("Only the network's owner can remove a manager");
         }
 
+        UUID removedUserId = member.getUserId(); // removing unlinks the account
         List<FamilyRelationship> connections = relationships.findActiveInvolving(memberId);
         connections.forEach(r -> relationshipService.removeWithin(grant, caller.userId(), r, "MEMBER_REMOVED"));
         invitationService.cancelPendingForMember(memberId, caller.userId());
@@ -333,6 +339,14 @@ public class FamilyMemberService {
         members.save(member);
         audit.record(grant.groupId(), caller.userId(), Action.MEMBER_REMOVED, Target.MEMBER, member.getId(),
                 details("relationshipsRemoved", connections.size()));
+        if (removedUserId != null) {
+            // A linked account was taken out of the network: tell that person. Their CHMS account is untouched.
+            notifications.notify(new FamilyNotification(removedUserId, FamilyNotification.MEMBER_REMOVED,
+                    "Removed from a family network",
+                    profiles.resolve(grant.self()).displayName() + " removed you from the family network “"
+                            + grant.group().getFamilyName() + "”. Your CHMS account and medical records are not affected.",
+                    "/family-members", "FAMILY_GROUP", grant.groupId().toString()));
+        }
         return new MessageResponse("Family member removed");
     }
 

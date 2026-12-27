@@ -1,0 +1,9 @@
+# Test overrides: embedded PostgreSQL (see EmbeddedPostgresSupport).
+app:
+  jwt:
+    secret: test-secret-0123456789-abcdefghijklmnopqrstuvwxyz
+  internal:
+    api-key: test-internal-key-for-family-api
+logging:
+  file:
+    path: target/test-logs

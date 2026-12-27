@@ -24,6 +24,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import com.suvadhari.adminapi.common.crypto.NationalIdCipher;
+import com.suvadhari.adminapi.common.error.ApiException;
 import com.suvadhari.adminapi.entity.mongodb.FamilyNetwork;
 import com.suvadhari.adminapi.entity.mongodb.PatientObservation;
 import com.suvadhari.adminapi.model.MedicalEntryKind;
@@ -36,7 +37,9 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.ResultActions;
 
 /** The PostgreSQL schema behind sign-up: patient IDs, role profiles, encryption, auditing, reference data. */
 class SchemaAndRegistrationIntegrationTest extends ApiTestSupport {
@@ -120,6 +123,60 @@ class SchemaAndRegistrationIntegrationTest extends ApiTestSupport {
                 org.assertj.core.groups.Tuple.tuple(MedicalEntryKind.ALLERGY, "Drug / Medication", "Penicillin"),
                 org.assertj.core.groups.Tuple.tuple(MedicalEntryKind.MEDICAL_CONDITION,
                         "Respiratory (lungs and breathing)", "Asthma"));
+    }
+
+    @Test
+    void emailCanBeCorrectedBeforeVerification_keepingTheOtherDetails() throws Exception {
+        String oldCode = startRegistration("typo.patient", "tpyo@example.com", Role.PATIENT);
+        UUID registrationId = pendingIdOf("typo.patient");
+
+        changeEmail(registrationId, "Typo@Example.com")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("typo@example.com"));
+        ArgumentCaptor<String> newCode = ArgumentCaptor.forClass(String.class);
+        verify(mailService).sendRegistrationCode(eq("typo@example.com"), eq("Test"), any(), newCode.capture());
+
+        verifyCode("tpyo@example.com", oldCode).andExpect(status().isBadRequest());
+        verifyCode("typo@example.com", newCode.getValue()).andExpect(status().isCreated());
+        assertThat(jdbc.queryForObject("select email from users where user_id = ?", String.class,
+                userIdOf("typo.patient"))).isEqualTo("typo@example.com");
+    }
+
+    @Test
+    void emailChangeNeedsTheRegistrationId_andAFreeAddress() throws Exception {
+        registerAndVerify("taken", "taken@example.com", Role.PATIENT);
+        startRegistration("changer", "changer@example.com", Role.PATIENT);
+
+        changeEmail(UUID.randomUUID(), "attacker@example.com").andExpect(status().isBadRequest());
+        changeEmail(pendingIdOf("changer"), "taken@example.com").andExpect(status().isConflict());
+        changeEmail(pendingIdOf("changer"), "not-an-email").andExpect(status().isBadRequest());
+        assertThat(jdbc.queryForObject("select email from pending_registrations", String.class))
+                .isEqualTo("changer@example.com");
+    }
+
+    @Test
+    void ifTheNewCodeCannotBeSent_theOldEmailAndCodeStillWork() throws Exception {
+        String code = startRegistration("mail.down", "mail.down@example.com", Role.PATIENT);
+        doThrow(new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "mail down"))
+                .when(mailService).sendRegistrationCode(eq("new@example.com"), any(), any(), any());
+
+        changeEmail(pendingIdOf("mail.down"), "new@example.com").andExpect(status().isServiceUnavailable());
+        verifyCode("mail.down@example.com", code).andExpect(status().isCreated());
+    }
+
+    private UUID pendingIdOf(String username) {
+        return jdbc.queryForObject("select pending_registration_id from pending_registrations where user_name = ?",
+                UUID.class, username);
+    }
+
+    private ResultActions changeEmail(UUID registrationId, String newEmail) throws Exception {
+        return mvc.perform(post("/api/auth/register/change-email").contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("registrationId", registrationId, "newEmail", newEmail))));
+    }
+
+    private ResultActions verifyCode(String email, String code) throws Exception {
+        return mvc.perform(post("/api/auth/register/verify").contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("email", email, "code", code))));
     }
 
     @Test

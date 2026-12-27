@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { acceptInvitation, rejectInvitation } from '../../api/family';
+import { answerInvitation } from '../../notifications/familyInvitations';
 
 /** Invitations the signed-in patient has received: their account is linked only if they accept. */
 export default function InvitationsPanel({ invitations, onAnswered, onError }) {
@@ -9,10 +9,11 @@ export default function InvitationsPanel({ invitations, onAnswered, onError }) {
     const answer = async (invitation, accept) => {
         setBusyId(invitation.id);
         try {
-            const group = accept ? await acceptInvitation(invitation.id) : await rejectInvitation(invitation.id);
+            // The shared store updates the top-bar notifications too, and the page opens the joined network.
+            await answerInvitation(invitation, accept);
             onAnswered(accept
-                ? { message: `You joined “${invitation.familyName}”.`, groupId: group?.id ?? invitation.familyGroupId }
-                : { message: 'Invitation declined. Nothing was linked to your account.' });
+                ? `You joined “${invitation.familyName}”.`
+                : 'Invitation declined. Nothing was linked to your account.');
         } catch (err) {
             onError(err.message);
         } finally {

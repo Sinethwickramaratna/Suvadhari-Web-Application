@@ -68,7 +68,7 @@ class FamilyNetworkApiIntegrationTest extends ApiTestSupport {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.familyName").value("Perera & Silva family"));
 
-        deleteAs(kasun, "/api/family-groups/{id}", group)
+        postAs(kasun, null, "/api/family-groups/{id}/archive", group)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("ARCHIVED"));
 

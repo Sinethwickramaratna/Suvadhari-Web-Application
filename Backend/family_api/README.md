@@ -107,7 +107,8 @@ Viewers can read but not change anything (403).
 
 | Method & path | |
 |---|---|
-| `POST /family-groups` · `GET /family-groups` · `GET/PUT/DELETE /family-groups/{id}` | Create (creator becomes OWNER, linked to their account), list, read, rename, archive |
+| `POST /family-groups` · `GET /family-groups` · `GET/PUT /family-groups/{id}` | Create (creator becomes OWNER, linked to their account), list, read, rename (owner / managers) |
+| `POST /family-groups/{id}/archive` · `DELETE /family-groups/{id}` | Owner only. Archive: read-only, hidden from everyone but the owner. Delete: gone for everyone (rows kept for the audit history, open invitations withdrawn, linked members notified). Managers and viewers can instead leave: `DELETE /family-members/{their own member id}` |
 | `POST /family-groups/{id}/members` | Add a person and, optionally in the same request, connect them: `relation` (FATHER, MOTHER, PARENT, SON, DAUGHTER, CHILD, BROTHER, SISTER, SIBLING, HUSBAND, WIFE, SPOUSE) of `relativeOfMemberId`, `parentageType` (required for parents and children, never assumed), `coParentMemberId`, `shareParents` (links a new sibling to the anchor's recorded parents), and `invitePatientId` |
 | `GET /family-groups/{id}/members` · `GET/PUT/DELETE /family-members/{id}` | List, read, edit an unlinked relative or change a linked member's access (owner only), remove. A linked member removing themselves leaves the network |
 | `POST /family-groups/{id}/relationships` · `GET /family-groups/{id}/relationships` · `DELETE /family-relationships/{id}` | Connect two members (`relationshipType`, or `relation`: "A is the {relation} of B"), list, remove (both people stay) |
@@ -125,6 +126,26 @@ sent to their patient ID. Members are never linked automatically from matching n
 identity details. On acceptance the account becomes a VIEWER of the network. Invitations expire after
 14 days (an hourly job marks them EXPIRED). Removing the member or archiving the network cancels open
 invitations.
+
+### Notifications
+
+family_api tells people what happened through [notification_api](../notification_api/):
+
+| When | Who is notified | Type |
+|---|---|---|
+| An invitation is sent | the invitee: "Kasun Perera invited you to join “Perera family” as their father." (Accept/Decline in the bell) | `FAMILY_INVITATION_RECEIVED` |
+| It is accepted | the inviter: "Nimal Perera accepted your invitation … and is now linked as Thaththa Perera." | `FAMILY_INVITATION_ACCEPTED` |
+| It is declined | the inviter, naming only the person they recorded, not the account holder | `FAMILY_INVITATION_DECLINED` |
+| It expires | the inviter | `FAMILY_INVITATION_EXPIRED` |
+| The owner deletes the network | every linked member except the owner | `FAMILY_NETWORK_DELETED` |
+| A linked member is removed by an owner or manager | the removed person: "Kasun Perera removed you from the family network “Perera family”. Your CHMS account and medical records are not affected." (not sent when someone leaves by themselves) | `FAMILY_MEMBER_REMOVED` |
+
+When an invitation is answered, withdrawn or expires, or its member or network is removed, the
+invitee's notification is *resolved* (no more Accept/Decline). Notifications are written to the
+`notification_outbox` table in the same transaction as the change (`V2__notification_outbox.sql`)
+and delivered by a background job every few seconds, in order, retrying with backoff (5 s up to
+1 h apart, `max-attempts` 30) while notification_api is unreachable. Nothing is sent for a change
+that was rolled back. Settings: `NOTIFICATION_API_INTERNAL_URL`, `NOTIFICATION_API_INTERNAL_API_KEY`.
 
 ## Privacy and clinical data
 
@@ -145,7 +166,8 @@ invitations.
 
 See [.env.example](.env.example). Main variables: `FAMILY_API_PORT`, `POSTGRES_*` (database
 `suvadhari`), `FAMILY_DB_SCHEMA` (default `family`), `JWT_SECRET`, `CORS_ALLOWED_ORIGINS`, `ADMIN_API_INTERNAL_URL`,
-`ADMIN_API_INTERNAL_API_KEY`, `INTERNAL_API_KEY` and `FAMILY_*` limits.
+`ADMIN_API_INTERNAL_API_KEY`, `NOTIFICATION_API_INTERNAL_URL`, `NOTIFICATION_API_INTERNAL_API_KEY`,
+`INTERNAL_API_KEY` and `FAMILY_*` limits.
 
 ## Legacy feature
 

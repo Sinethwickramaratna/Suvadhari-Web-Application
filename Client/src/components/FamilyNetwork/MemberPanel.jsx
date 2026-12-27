@@ -3,6 +3,8 @@ import {
     cancelInvitation, memberRelationships, PATIENT_ID_PATTERN, removeMember, removeRelationship, sendInvitation, updateMember,
 } from '../../api/family';
 import logger from '../../utils/logger';
+import AccessRolePicker from './AccessRolePicker';
+import useConfirm from '../useConfirm';
 
 const describe = (rel, nameOf) => (rel.relationshipType === 'PARENT_OF'
     ? `${nameOf(rel.memberAId)} is the ${rel.label.toLowerCase()} of ${nameOf(rel.memberBId)}`
@@ -13,6 +15,8 @@ export default function MemberPanel({ member, node, myAccessRole, nameOf, onView
     const [relations, setRelations] = useState(null);
     const [patientId, setPatientId] = useState('');
     const [busy, setBusy] = useState(false);
+    const [confirm, confirmDialog] = useConfirm();
+    const [savingRole, setSavingRole] = useState(null);
     const canEdit = myAccessRole === 'OWNER' || myAccessRole === 'MANAGER';
     const isOwner = myAccessRole === 'OWNER';
 
@@ -52,17 +56,38 @@ export default function MemberPanel({ member, node, myAccessRole, nameOf, onView
         run(() => sendInvitation(member.id, id), `Invitation sent. ${member.displayName}'s account will be linked only if they accept.`);
     };
 
-    const remove = () => {
+    const remove = async () => {
         const leaving = member.isCurrentUser;
-        const question = leaving
-            ? 'Leave this family network? Your account will be unlinked from it. Your CHMS account and records are not affected.'
-            : `Remove ${member.displayName} and their connections from this family network? No CHMS account or patient record is deleted.`;
-        if (!window.confirm(question)) return;
+        const ok = await confirm(leaving
+            ? {
+                title: 'Leave this family network?',
+                message: 'Your account will be unlinked from this network and you will no longer see its family tree. '
+                    + 'You stay in the tree as a person; your CHMS account and records are not affected.',
+                confirmLabel: 'Leave network',
+                icon: 'logout',
+            }
+            : {
+                title: `Remove ${member.displayName}?`,
+                message: `${member.displayName} and all of their connections will be removed from this family network. `
+                    + 'No CHMS account or patient record is deleted.'
+                    + (member.isRegisteredUser ? ' They will be notified.' : ''),
+                confirmLabel: 'Remove',
+                icon: 'person_remove',
+            });
+        if (!ok) return;
         run(() => removeMember(member.id), leaving ? 'You have left the family network.' : `${member.displayName} was removed from the network.`);
     };
 
-    const dropRelationship = (rel) => {
-        if (!window.confirm(`Remove this connection? (${describe(rel, nameOf)}) Both people stay in the network.`)) return;
+    const dropRelationship = async (rel) => {
+        const ok = await confirm({
+            title: 'Remove this connection?',
+            message: 'Both people stay in the family network; only this connection is removed. '
+                + 'Relations worked out from it (grandparents, cousins…) will change.',
+            details: describe(rel, nameOf),
+            confirmLabel: 'Remove connection',
+            icon: 'link_off',
+        });
+        if (!ok) return;
         run(() => removeRelationship(rel.id), 'Connection removed.');
     };
 
@@ -123,15 +148,18 @@ export default function MemberPanel({ member, node, myAccessRole, nameOf, onView
             )}
 
             {isOwner && member.isRegisteredUser && member.accessRole !== 'OWNER' && (
-                <div>
-                    <label htmlFor="mp-role" className="field-label">Access to this network</label>
-                    <select id="mp-role" className="field" value={member.accessRole} disabled={busy}
-                        onChange={(e) => run(() => updateMember(member.id, { accessRole: e.target.value }), 'Access updated.')}>
-                        <option value="VIEWER">Viewer: can see the family tree</option>
-                        <option value="MANAGER">Manager: can also add and edit relatives</option>
-                    </select>
-                    <p className="field-hint mt-1">This is access to the family tree only, never to anyone&apos;s medical records.</p>
-                </div>
+                <AccessRolePicker
+                    name={member.displayName}
+                    value={member.accessRole}
+                    saving={savingRole}
+                    disabled={busy}
+                    onChange={async (role) => {
+                        setSavingRole(role);
+                        await run(() => updateMember(member.id, { accessRole: role }),
+                            role === 'MANAGER' ? `${member.displayName} can now manage this network.` : `${member.displayName} can now view this network.`);
+                        setSavingRole(null);
+                    }}
+                />
             )}
 
             <div>
@@ -181,6 +209,7 @@ export default function MemberPanel({ member, node, myAccessRole, nameOf, onView
                     <span>{member.isCurrentUser ? 'Leave this network' : 'Remove from network'}</span>
                 </button>
             )}
+            {confirmDialog}
         </section>
     );
 }

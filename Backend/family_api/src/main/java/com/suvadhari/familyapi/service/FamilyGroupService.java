@@ -21,6 +21,8 @@ import com.suvadhari.familyapi.entity.FamilyMember;
 import com.suvadhari.familyapi.mapper.FamilyMapper;
 import com.suvadhari.familyapi.model.AccessRole;
 import com.suvadhari.familyapi.model.MemberStatus;
+import com.suvadhari.familyapi.notification.FamilyNotification;
+import com.suvadhari.familyapi.notification.NotificationOutbox;
 import com.suvadhari.familyapi.repository.FamilyGroupRepository;
 import com.suvadhari.familyapi.repository.FamilyMemberRepository;
 import com.suvadhari.familyapi.security.CurrentUser;
@@ -33,7 +35,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Family networks: create (the creator becomes its OWNER member), list, rename, archive. */
+/** Family networks: create (the creator becomes its OWNER member), list, rename, archive, delete. */
 @Service
 public class FamilyGroupService {
 
@@ -45,11 +47,14 @@ public class FamilyGroupService {
     private final FamilyInvitationService invitations;
     private final UserDirectory directory;
     private final FamilyAuditService audit;
+    private final NotificationOutbox notifications;
+    private final MemberProfileService profiles;
     private final Clock clock;
     private final int maxOwnedGroups;
 
     public FamilyGroupService(FamilyAccessService access, FamilyGroupRepository groups, FamilyMemberRepository members,
                               FamilyInvitationService invitations, UserDirectory directory, FamilyAuditService audit,
+                              NotificationOutbox notifications, MemberProfileService profiles,
                               Clock clock, AppProperties properties) {
         this.access = access;
         this.groups = groups;
@@ -57,6 +62,8 @@ public class FamilyGroupService {
         this.invitations = invitations;
         this.directory = directory;
         this.audit = audit;
+        this.notifications = notifications;
+        this.profiles = profiles;
         this.clock = clock;
         this.maxOwnedGroups = properties.family().maxOwnedGroupsPerUser();
     }
@@ -123,6 +130,34 @@ public class FamilyGroupService {
         groups.saveAndFlush(grant.group());
         audit.record(groupId, caller.userId(), Action.GROUP_ARCHIVED, Target.GROUP, groupId, Map.of());
         return toResponse(grant);
+    }
+
+    /**
+     * Deletes the network (owner only, active or archived). It disappears for everyone; its rows are
+     * kept for the audit history. Open invitations are withdrawn and the linked members are told.
+     * No CHMS account or patient record is touched.
+     */
+    @Transactional
+    public void delete(UUID groupId, CurrentUser caller) {
+        Access grant = access.requireOwnerAnyState(groupId, caller.userId());
+        FamilyGroup group = grant.group();
+        invitations.cancelPendingForGroup(groupId, caller.userId());
+        List<UUID> linkedMembers = members.findActiveByGroup(groupId).stream()
+                .map(FamilyMember::getUserId)
+                .filter(userId -> userId != null && !userId.equals(caller.userId()))
+                .toList();
+        group.delete(clock.instant());
+        groups.saveAndFlush(group);
+        audit.record(groupId, caller.userId(), Action.GROUP_DELETED, Target.GROUP, groupId,
+                details("membersNotified", linkedMembers.size()));
+        String owner = profiles.resolve(grant.self()).displayName();
+        for (UUID userId : linkedMembers) {
+            notifications.notify(new FamilyNotification(userId, FamilyNotification.NETWORK_DELETED,
+                    "Family network deleted",
+                    owner + " deleted the family network “" + group.getFamilyName()
+                            + "”. Your CHMS account and medical records are not affected.",
+                    "/family-members", "FAMILY_GROUP", groupId.toString()));
+        }
     }
 
     private FamilyGroupResponse toResponse(Access grant) {

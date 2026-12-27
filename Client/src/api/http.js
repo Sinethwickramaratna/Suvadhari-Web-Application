@@ -9,6 +9,8 @@ import logger from '../utils/logger';
 export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api').replace(/\/+$/, '');
 // The family network microservice (family_api). Same access token; sessions are still refreshed by admin_api.
 export const FAMILY_API_BASE_URL = (import.meta.env.VITE_FAMILY_API_BASE_URL || 'http://localhost:5001/api').replace(/\/+$/, '');
+// The notification microservice (notification_api): every user's notification feed.
+export const NOTIFICATION_API_BASE_URL = (import.meta.env.VITE_NOTIFICATION_API_BASE_URL || 'http://localhost:5002/api').replace(/\/+$/, '');
 
 // Remembers that this browser may hold a refresh cookie, so a visitor who never signed in
 // is not sent to /auth/refresh on every page load. Also lets other tabs see sign-out.

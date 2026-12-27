@@ -292,7 +292,7 @@ export default function Registration() {
             // Stores the sign-up as pending and e-mails a 6-digit code.
             const data = await apiFetch('/auth/register', { method: 'POST', body: registrationData, auth: false });
             logger.info('Registration', 'Verification code sent successfully');
-            navigate('/verify-email', { state: { email: data.email, source: 'registration' } });
+            navigate('/verify-email', { state: { email: data.email, registrationId: data.registrationId, source: 'registration' } });
         } catch (err) {
             logger.error('Registration', 'Registration error', err);
             setError(err.message);

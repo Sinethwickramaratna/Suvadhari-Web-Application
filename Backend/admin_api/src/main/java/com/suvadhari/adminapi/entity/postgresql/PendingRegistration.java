@@ -59,6 +59,12 @@ public class PendingRegistration extends AuditedEntity<UUID> {
         this.expiresAt = expiresAt;
     }
 
+    /** Moves the sign-up to another address and restarts its expiry. */
+    public void changeEmail(String newEmail, Instant newExpiresAt) {
+        this.email = newEmail;
+        this.expiresAt = newExpiresAt;
+    }
+
     @Override
     public UUID getId() {
         return id;

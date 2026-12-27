@@ -9,7 +9,9 @@ const post = (path, body) => call(path, { method: 'POST', body });
 export const listGroups = () => call('/family-groups');
 export const createGroup = (familyName, description) => post('/family-groups', { familyName, description });
 export const updateGroup = (groupId, changes) => call(`/family-groups/${groupId}`, { method: 'PUT', body: changes });
-export const archiveGroup = (groupId) => call(`/family-groups/${groupId}`, { method: 'DELETE' });
+export const archiveGroup = (groupId) => post(`/family-groups/${groupId}/archive`);
+/** Owner only: the network disappears for everyone (kept only in the audit history). */
+export const deleteGroup = (groupId) => call(`/family-groups/${groupId}`, { method: 'DELETE' });
 
 // --- tree --------------------------------------------------------------------------------
 export const getTree = (groupId, rootMemberId) =>

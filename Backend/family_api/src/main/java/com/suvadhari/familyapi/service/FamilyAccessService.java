@@ -80,6 +80,15 @@ public class FamilyAccessService {
         return access;
     }
 
+    /** The network's owner, whether it is active or archived (to delete it). Locks the network row. */
+    public Access requireOwnerAnyState(UUID groupId, UUID userId) {
+        Access access = resolve(lock(groupId), userId);
+        if (!access.isOwner()) {
+            throw ApiException.forbidden("Only the network's owner can do this");
+        }
+        return access;
+    }
+
     /** Locked, with view access only: for a user acting on their own link (e.g. leaving). */
     public Access requireViewLocked(UUID groupId, UUID userId) {
         return resolve(lock(groupId), userId);
@@ -103,6 +112,9 @@ public class FamilyAccessService {
     }
 
     private Access resolve(FamilyGroup group, UUID userId) {
+        if (group.isDeleted()) {
+            throw ApiException.notFound(NOT_FOUND); // gone for everyone, its owner included
+        }
         FamilyMember self = members.findActiveLink(group.getId(), userId)
                 .filter(m -> m.getAccessRole().canView())
                 .orElseThrow(() -> ApiException.notFound(NOT_FOUND));

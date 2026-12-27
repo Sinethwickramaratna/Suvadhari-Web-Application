@@ -29,6 +29,8 @@ import com.suvadhari.familyapi.mapper.FamilyMapper;
 import com.suvadhari.familyapi.model.AccessRole;
 import com.suvadhari.familyapi.model.InvitationStatus;
 import com.suvadhari.familyapi.model.MemberStatus;
+import com.suvadhari.familyapi.notification.FamilyNotification;
+import com.suvadhari.familyapi.notification.NotificationOutbox;
 import com.suvadhari.familyapi.repository.FamilyGroupRepository;
 import com.suvadhari.familyapi.repository.FamilyInvitationRepository;
 import com.suvadhari.familyapi.repository.FamilyMemberRepository;
@@ -59,13 +61,15 @@ public class FamilyInvitationService {
     private final UserDirectory directory;
     private final FamilyRelationshipDerivationService derivation;
     private final FamilyAuditService audit;
+    private final NotificationOutbox notifications;
     private final Clock clock;
     private final Duration ttl;
 
     public FamilyInvitationService(FamilyAccessService access, FamilyGroupRepository groups,
                                    FamilyMemberRepository members, FamilyInvitationRepository invitations,
                                    UserDirectory directory, FamilyRelationshipDerivationService derivation,
-                                   FamilyAuditService audit, Clock clock, AppProperties properties) {
+                                   FamilyAuditService audit, NotificationOutbox notifications, Clock clock,
+                                   AppProperties properties) {
         this.access = access;
         this.groups = groups;
         this.members = members;
@@ -73,6 +77,7 @@ public class FamilyInvitationService {
         this.directory = directory;
         this.derivation = derivation;
         this.audit = audit;
+        this.notifications = notifications;
         this.clock = clock;
         this.ttl = properties.family().invitationTtl();
     }
@@ -114,6 +119,11 @@ public class FamilyInvitationService {
                 member.getId(), caller.userId(), invitee.userId(), now.plus(ttl)));
         audit.record(grant.groupId(), caller.userId(), Action.INVITATION_SENT, Target.INVITATION, invitation.getId(),
                 details("memberId", member.getId(), "invitedUserId", invitee.userId()));
+        notifications.notify(new FamilyNotification(invitee.userId(), FamilyNotification.INVITATION_RECEIVED,
+                "Family network invitation",
+                nameOf(caller.userId(), grant.self()) + " invited you to join “" + grant.group().getFamilyName() + "”"
+                        + asTheir(relationToInviter(invitation, member)) + ".",
+                "/family-members", FamilyNotification.REFERENCE_INVITATION, invitation.getId().toString()));
         return invitation;
     }
 
@@ -204,6 +214,12 @@ public class FamilyInvitationService {
                 details("memberId", member.getId()));
         audit.record(group.getId(), caller.userId(), Action.MEMBER_LINKED, Target.MEMBER, member.getId(),
                 details("userId", caller.userId(), "invitationId", invitation.getId()));
+        String recorded = joinName(member.getFirstName(), member.getLastName());
+        String invitee = nameOf(caller.userId(), member);
+        notifications.resolve(FamilyNotification.REFERENCE_INVITATION, invitation.getId().toString());
+        notifyInviter(invitation, group, FamilyNotification.INVITATION_ACCEPTED, "Invitation accepted",
+                invitee + " accepted your invitation to “" + group.getFamilyName() + "”"
+                        + (invitee.equalsIgnoreCase(recorded) ? "." : " and is now linked as " + recorded + "."));
         return FamilyMapper.group(group, member.getId(), AccessRole.VIEWER,
                 members.countByFamilyGroupIdAndStatus(group.getId(), MemberStatus.ACTIVE));
     }
@@ -215,6 +231,13 @@ public class FamilyInvitationService {
         invitations.save(invitation);
         audit.record(invitation.getFamilyGroupId(), caller.userId(), Action.INVITATION_REJECTED, Target.INVITATION,
                 invitation.getId(), details("memberId", invitation.getFamilyMemberId()));
+        notifications.resolve(FamilyNotification.REFERENCE_INVITATION, invitation.getId().toString());
+        // The inviter learns the invitation for the person they recorded was declined; the account holder's
+        // own name is not revealed to them.
+        groups.findById(invitation.getFamilyGroupId()).ifPresent(group -> notifyInviter(invitation, group,
+                FamilyNotification.INVITATION_DECLINED, "Invitation declined",
+                "Your invitation for " + recordedName(invitation) + " in “" + group.getFamilyName()
+                        + "” was declined. They stay unlinked in the family network."));
     }
 
     /** Only the invitee may answer; to anyone else the invitation does not exist. */
@@ -265,6 +288,8 @@ public class FamilyInvitationService {
         invitations.save(invitation);
         audit.record(invitation.getFamilyGroupId(), actorUserId, Action.INVITATION_CANCELLED, Target.INVITATION,
                 invitation.getId(), details("memberId", invitation.getFamilyMemberId(), "reason", reason));
+        // The invitee's "you were invited" notification no longer needs an answer.
+        notifications.resolve(FamilyNotification.REFERENCE_INVITATION, invitation.getId().toString());
     }
 
     /** Marks overdue invitations EXPIRED, in batches. Returns how many were expired. */
@@ -277,6 +302,11 @@ public class FamilyInvitationService {
             invitation.expire(now);
             audit.record(invitation.getFamilyGroupId(), null, Action.INVITATION_EXPIRED, Target.INVITATION,
                     invitation.getId(), details("memberId", invitation.getFamilyMemberId()));
+            notifications.resolve(FamilyNotification.REFERENCE_INVITATION, invitation.getId().toString());
+            groups.findById(invitation.getFamilyGroupId()).filter(FamilyGroup::isActive).ifPresent(group ->
+                    notifyInviter(invitation, group, FamilyNotification.INVITATION_EXPIRED, "Invitation expired",
+                            "Your invitation for " + recordedName(invitation) + " in “" + group.getFamilyName()
+                                    + "” expired without a reply. You can send a new one from the family network."));
         }
         invitations.saveAll(overdue);
         return overdue.size();
@@ -290,6 +320,38 @@ public class FamilyInvitationService {
                 .filter(i -> !i.isExpiredAt(now))
                 .forEach(i -> byMember.put(i.getFamilyMemberId(), i));
         return byMember;
+    }
+
+    // --- notifications ---------------------------------------------------------------------------
+
+    /** Tells whoever sent the invitation what happened to it. Points them at that family network. */
+    private void notifyInviter(FamilyInvitation invitation, FamilyGroup group, String type, String title, String body) {
+        notifications.notify(new FamilyNotification(invitation.getInvitedBy(), type, title, body,
+                "/family-members?group=" + group.getId(), "FAMILY_GROUP", group.getId().toString()));
+    }
+
+    /** The account's name from the patient directory; the name recorded in the network if it is unavailable. */
+    private String nameOf(UUID userId, FamilyMember recorded) {
+        try {
+            DirectoryProfile profile = directory.findByUserIds(List.of(userId)).get(userId);
+            if (profile != null) {
+                return profile.displayName();
+            }
+        } catch (DirectoryUnavailableException e) {
+            // fall back to the recorded name
+        }
+        return joinName(recorded.getFirstName(), recorded.getLastName());
+    }
+
+    private String recordedName(FamilyInvitation invitation) {
+        return members.findById(invitation.getFamilyMemberId())
+                .map(m -> joinName(m.getFirstName(), m.getLastName()))
+                .orElse("a family member");
+    }
+
+    /** " as their father" for the label "Father"; nothing if the relation is not known. */
+    private static String asTheir(String relationLabel) {
+        return relationLabel == null ? "" : " as their " + relationLabel.toLowerCase(Locale.ROOT);
     }
 
     private static String joinName(String first, String last) {

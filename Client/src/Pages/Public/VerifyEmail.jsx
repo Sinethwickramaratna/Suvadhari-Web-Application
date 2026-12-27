@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import AuthShell, { AuthHeading } from '../../components/AuthShell';
+import ChangeEmailDialog from '../../components/ChangeEmailDialog';
 import logger from '../../utils/logger';
 import { apiFetch } from '../../api/http';
 
@@ -86,6 +87,27 @@ export default function VerifyEmail() {
 
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+    const [changingEmail, setChangingEmail] = useState(false);
+    const [notice, setNotice] = useState('');
+
+    // Registration only: move the pending sign-up to a new address, which gets a new code.
+    // Errors are shown by the dialog.
+    const handleChangeEmail = async (newEmail) => {
+        const data = await apiFetch('/auth/register/change-email', {
+            method: 'POST',
+            body: { registrationId: location.state?.registrationId, newEmail },
+            auth: false,
+        });
+        logger.info('VerifyEmail', 'Registration email changed');
+
+        navigate('/verify-email', { state: { ...location.state, email: data.email }, replace: true });
+        setCode(['', '', '', '', '', '']);
+        setError('');
+        setNotice(`Email updated. We've sent a new code to ${data.email}.`);
+        setTimer(30);
+        setCanResend(false);
+        setChangingEmail(false);
+    };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -133,10 +155,29 @@ export default function VerifyEmail() {
             <AuthHeading icon="mark_email_read" title="Check Your Email">
                 <p>
                     We&apos;ve sent a 6-digit verification code to <span className="font-bold text-ink">{email}</span>.{' '}
-                    <Link to={location.state?.source === 'registration' ? '/register' : '/forgot-password'} state={{ email }} className="font-bold text-electric-blue underline decoration-primary/30 underline-offset-4 hover:decoration-primary text-base">Change</Link>.
+                    {location.state?.source === 'registration' ? (
+                        <button type="button" onClick={() => setChangingEmail(true)} className="cursor-pointer font-bold text-electric-blue underline decoration-primary/30 underline-offset-4 hover:decoration-primary text-base">Change</button>
+                    ) : (
+                        <Link to="/forgot-password" state={{ email }} className="font-bold text-electric-blue underline decoration-primary/30 underline-offset-4 hover:decoration-primary text-base">Change</Link>
+                    )}.
                 </p>
                 <p className="text-base mt-1">Please enter it below to {location.state?.source === 'registration' ? 'verify your account' : 'reset your password'}.</p>
             </AuthHeading>
+
+            {changingEmail && (
+                <ChangeEmailDialog
+                    currentEmail={email}
+                    onSave={handleChangeEmail}
+                    onClose={() => setChangingEmail(false)}
+                />
+            )}
+
+            {notice && !error && (
+                <div className="notice notice-success mb-6" role="status">
+                    <span className="material-symbols-outlined" aria-hidden="true">check_circle</span>
+                    {notice}
+                </div>
+            )}
 
             {error && (
                 <div className="notice notice-error mb-6 animate-shake" role="alert">

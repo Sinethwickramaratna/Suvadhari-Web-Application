@@ -32,12 +32,31 @@ services:
       - FAMILY_API_PORT=5001
       - POSTGRES_HOST=host.docker.internal
       - ADMIN_API_INTERNAL_URL=http://admin-api:5000
+      - NOTIFICATION_API_INTERNAL_URL=http://notification-api:5002
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
       - ./Backend/family_api/logs:/app/logs
     depends_on:
       - admin-api
+      - notification-api
+
+  # notification_api microservice (Spring Boot): every user's notification feed (all types).
+  # Other services create notifications through its /internal API (shared INTERNAL_API_KEY);
+  # same PostgreSQL database (suvadhari, on the host), its own "notification" schema.
+  notification-api:
+    build: ./Backend/notification_api
+    ports:
+      - "5002:5002"
+    env_file:
+      - ./Backend/notification_api/.env
+    environment:
+      - NOTIFICATION_API_PORT=5002
+      - POSTGRES_HOST=host.docker.internal
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./Backend/notification_api/logs:/app/logs
 
   frontend:
     build: ./Client
@@ -55,3 +74,4 @@ services:
     depends_on:
       - admin-api
       - family-api
+      - notification-api

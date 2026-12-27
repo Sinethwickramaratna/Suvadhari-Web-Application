@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { addMember, GENDERED, GENDERS, PARENTAGE_TYPES, PATIENT_ID_PATTERN, RELATIONS, relationKind } from '../../api/family';
+import Dropdown from '../Dropdown';
+import DateField from './DateField';
 
 const EMPTY = {
     relation: '',
@@ -28,6 +30,7 @@ export default function AddRelativeForm({ groupId, members, storedEdges, default
     }, [defaultAnchorId]);
 
     const set = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
+    const choose = (field) => (value) => setForm((f) => ({ ...f, [field]: value }));
     const kind = relationKind(form.relation);
     const anchor = members.find((m) => m.id === anchorId);
     const anchorName = anchor?.displayName ?? 'this person';
@@ -88,22 +91,21 @@ export default function AddRelativeForm({ groupId, members, storedEdges, default
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] gap-3 items-end">
-                <div>
-                    <label htmlFor="ar-relation" className="field-label">The new person is the…</label>
-                    <select id="ar-relation" className="field" value={form.relation} onChange={set('relation')}>
-                        <option value="">Not connected yet</option>
-                        {RELATIONS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
-                    </select>
-                </div>
+                <Dropdown
+                    label="The new person is the…"
+                    value={form.relation}
+                    onChange={choose('relation')}
+                    options={[{ value: '', label: 'Not connected yet' }, ...RELATIONS.map((r) => ({ value: r.value, label: r.label }))]}
+                />
                 <span className="pb-3 text-slate-600 font-semibold hidden sm:block">of</span>
-                <div>
-                    <label htmlFor="ar-anchor" className="field-label"><span className="sm:hidden">of </span>Family member</label>
-                    <select id="ar-anchor" className="field" value={anchorId} onChange={(e) => setAnchorId(e.target.value)} disabled={!form.relation}>
-                        {members.map((m) => (
-                            <option key={m.id} value={m.id}>{m.displayName}{m.isCurrentUser ? ' (you)' : ''}</option>
-                        ))}
-                    </select>
-                </div>
+                <Dropdown
+                    label="Family member"
+                    value={anchorId}
+                    onChange={setAnchorId}
+                    disabled={!form.relation}
+                    searchable={members.length > 8}
+                    options={members.map((m) => ({ value: m.id, label: `${m.displayName}${m.isCurrentUser ? ' (you)' : ''}` }))}
+                />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -116,40 +118,34 @@ export default function AddRelativeForm({ groupId, members, storedEdges, default
                     <input id="ar-last" className="field" maxLength={100} value={form.lastName} onChange={set('lastName')} autoComplete="off" />
                 </div>
                 {!GENDERED.has(form.relation) && (
-                    <div>
-                        <label htmlFor="ar-gender" className="field-label">Gender <span className="field-hint">(optional)</span></label>
-                        <select id="ar-gender" className="field" value={form.gender} onChange={set('gender')}>
-                            {GENDERS.map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}
-                        </select>
-                    </div>
+                    <Dropdown
+                        label="Gender (optional)"
+                        value={form.gender}
+                        onChange={choose('gender')}
+                        options={GENDERS}
+                    />
                 )}
-                <div>
-                    <label htmlFor="ar-dob" className="field-label">Date of birth <span className="field-hint">(optional)</span></label>
-                    <input id="ar-dob" type="date" className="field" value={form.dateOfBirth} onChange={set('dateOfBirth')}
-                        max={new Date().toISOString().slice(0, 10)} />
-                </div>
+                <DateField label="Date of birth (optional)" value={form.dateOfBirth} onChange={choose('dateOfBirth')} />
             </div>
 
             {(kind === 'parent' || kind === 'child') && (
                 <div>
-                    <label htmlFor="ar-parentage" className="field-label">Type of parentage</label>
-                    <select id="ar-parentage" className="field" value={form.parentageType} onChange={set('parentageType')}>
-                        {PARENTAGE_TYPES.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
-                    </select>
+                    <Dropdown label="Type of parentage" value={form.parentageType} onChange={choose('parentageType')} options={PARENTAGE_TYPES} />
                     <p className="field-hint mt-1">Only biological links are treated as hereditary.</p>
                 </div>
             )}
 
             {kind === 'child' && coParentOptions.length > 0 && (
-                <div>
-                    <label htmlFor="ar-coparent" className="field-label">Other parent <span className="field-hint">(optional)</span></label>
-                    <select id="ar-coparent" className="field" value={form.coParentMemberId} onChange={set('coParentMemberId')}>
-                        <option value="">Not recorded</option>
-                        {coParentOptions.map((m) => (
-                            <option key={m.id} value={m.id}>{m.displayName}{anchorSpouses.includes(m.id) ? ' (spouse)' : ''}</option>
-                        ))}
-                    </select>
-                </div>
+                <Dropdown
+                    label="Other parent (optional)"
+                    value={form.coParentMemberId}
+                    onChange={choose('coParentMemberId')}
+                    searchable={coParentOptions.length > 8}
+                    options={[
+                        { value: '', label: 'Not recorded' },
+                        ...coParentOptions.map((m) => ({ value: m.id, label: `${m.displayName}${anchorSpouses.includes(m.id) ? ' (spouse)' : ''}` })),
+                    ]}
+                />
             )}
 
             {kind === 'sibling' && (
